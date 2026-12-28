@@ -1,17 +1,22 @@
 import {useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
 import {HStack} from '@astryxdesign/core/HStack'
+import {Icon} from '@astryxdesign/core/Icon'
+import {IconButton} from '@astryxdesign/core/IconButton'
+import {Lightbox} from '@astryxdesign/core/Lightbox'
+import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextArea} from '@astryxdesign/core/TextArea'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {BLOCK_COLORS, STICKERS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
+import {canUpload, uploadImage} from '../lib/upload'
 import {Modal} from './Modal'
 import './timetable.css'
 
 type Props = {
   block: Omit<Block, 'id'> & {id?: string}
-  onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string}): void
+  onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string; images: string[]}): void
   onDelete?(): void
   onClose(): void
 }
@@ -21,9 +26,23 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
   const [memo, setMemo] = useState(block.memo)
   const [color, setColor] = useState(block.color)
   const [sticker, setSticker] = useState(block.sticker ?? '')
+  const [images, setImages] = useState(block.images ?? [])
+  const [uploading, setUploading] = useState(0)
+  const [zoomed, setZoomed] = useState<number | null>(null)
+
+  function attach(files: Iterable<File>) {
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue
+      setUploading(count => count + 1)
+      uploadImage(file)
+        .then(url => setImages(current => [...current, url]))
+        .catch(console.error)
+        .finally(() => setUploading(count => count - 1))
+    }
+  }
 
   const title = `${formatDay(block.start.slice(0, 10))} ${formatTime(block.start.slice(11))} ~ ${formatTime(block.end.slice(11))}`
-  const canSave = text.trim() !== ''
+  const canSave = text.trim() !== '' && uploading === 0
 
   const body = (
     <VStack gap={4}>
@@ -79,6 +98,24 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
           ))}
         </div>
       </VStack>
+      {(images.length > 0 || uploading > 0) && (
+        <div className="block-images">
+          {images.map((url, index) => (
+            <div key={url} className="block-image">
+              <button type="button" className="block-image-open" onClick={() => setZoomed(index)}>
+                <img src={url} alt={text} />
+              </button>
+              <IconButton
+                label={copy.block.remove}
+                size="sm"
+                icon={<Icon icon="close" />}
+                onClick={() => setImages(images.filter(image => image !== url))}
+              />
+            </div>
+          ))}
+          {uploading > 0 && <Spinner />}
+        </div>
+      )}
       <HStack hAlign="between" vAlign="center">
         {onDelete ? <Button variant="destructive" label={copy.block.remove} onClick={onDelete} /> : <span />}
         <HStack gap={2}>
@@ -87,7 +124,7 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
             variant="primary"
             label={copy.block.save}
             isDisabled={!canSave}
-            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color, sticker})}
+            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color, sticker, images})}
           />
         </HStack>
       </HStack>
@@ -96,7 +133,17 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
 
   return (
     <Modal title={title} onClose={onClose}>
-      {body}
+      {/* 이미지는 창 어디에서든 붙여넣기로 첨부한다. 업로드 설정(env)이 없으면 받지 않는다 */}
+      <div onPaste={event => canUpload() && attach(event.clipboardData.files)}>{body}</div>
+      {zoomed !== null && (
+        <Lightbox
+          isOpen
+          onOpenChange={isOpen => !isOpen && setZoomed(null)}
+          media={images.map(src => ({src, alt: text}))}
+          defaultIndex={zoomed}
+          hasZoom
+        />
+      )}
     </Modal>
   )
 }

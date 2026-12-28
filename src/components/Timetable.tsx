@@ -42,7 +42,7 @@ export function Timetable({trip}: {trip: Trip}) {
   const inColumn = (span: {start: Date; end: Date}) =>
     sameColumn(toLocalString(span.start), toLocalString(span.end), trip.slotMinTime)
 
-  function save(patch: Pick<Block, 'text' | 'memo' | 'color' | 'sticker'>) {
+  function save(patch: Pick<Block, 'text' | 'memo' | 'color' | 'sticker' | 'images'>) {
     if (!draft) return
     const write = draft.id ? updateBlock(trip.id, draft.id, patch) : addBlock(trip.id, {...draft, ...patch})
     write.catch(console.error)
@@ -85,7 +85,15 @@ export function Timetable({trip}: {trip: Trip}) {
         events={events}
         eventClass={info => (info.event.extendedProps.colorKey ? '' : 'tt-plain')}
         eventContent={info => (
-          <div className={info.event.extendedProps.memo ? 'tt-block tt-block-memo' : 'tt-block'}>
+          <div
+            className={[
+              'tt-block',
+              info.event.extendedProps.memo && 'tt-block-memo',
+              info.event.extendedProps.imageCount > 0 && 'tt-block-image',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             {info.event.title}
             {info.event.extendedProps.sticker && <span className="tt-sticker">{info.event.extendedProps.sticker}</span>}
           </div>

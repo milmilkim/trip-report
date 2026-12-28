@@ -9,6 +9,7 @@ import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
 import {RichTextEditor, RichTextEditorToolbar} from '@astryxdesign/richtext'
 import {copy} from '../copy'
+import {ImageNode, ImagePastePlugin} from './noteImage'
 import {addNote, deleteNote, subscribeNotes, updateNote, type Note, type Trip} from '../lib/trips'
 
 const SAVE_DELAY_MS = 800
@@ -55,6 +56,8 @@ function NoteEditor({tripId, note}: {tripId: string; note: Note}) {
           isLabelHidden
           defaultValue={note.content || undefined}
           toolbar={<RichTextEditorToolbar />}
+          nodes={[ImageNode]}
+          plugins={{image: <ImagePastePlugin />}}
           minHeight={320}
           width="100%"
           onChange={state => schedule({content: JSON.stringify(state.toJSON())})}

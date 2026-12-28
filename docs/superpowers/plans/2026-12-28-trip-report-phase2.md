@@ -54,14 +54,14 @@
 
 **Files:** `src/lib/upload.ts`, `.env.example`, `src/components/BlockDialog.tsx`, `src/components/Timetable.tsx`, `src/components/Notes.tsx`
 
-- [ ] **Step 1:** Cloudinary 공식 문서로 서명 없는 업로드 형식을 확인하고 `uploadImage(file)`을 만든다. `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET` 이 없으면 이미지 화면을 띄우지 않는다.
+- [x] **Step 1:** Cloudinary 공식 문서로 서명 없는 업로드 형식을 확인하고 `uploadImage(file)`을 만든다. `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET` 이 없으면 이미지 화면을 띄우지 않는다.
 - [ ] **Step 2:** 블록 창에 붙여넣기와 파일 선택으로 `images`를 더하고, 이미지가 있는 블록에 표시를 붙인다. 문구는 확정된 뒤에 넣는다.
-- [ ] **Step 3:** 메모 에디터에 같은 업로드 함수를 연결한다.
+- [x] **Step 3:** 메모 에디터에 같은 업로드 함수를 연결한다.
 - [ ] **Step 4:** 실제 업로드 확인(사용자의 Cloudinary 값이 온 뒤). 커밋 `feat: 이미지 첨부 추가`
 
 ### Task 6: 규칙 합본과 최종 검사
 
-- [ ] **Step 1:** `~/personal/project-merge/firestore.rules` 의 trip 블록에 `notes` 규칙을 반영한다. 배포하지 않는다.
-- [ ] **Step 2:** 합본 파일로 규칙 테스트를 돌린다.
-- [ ] **Step 3:** `npm run lint`, `npm test`, `npm run test:rules`, `npm run build`.
-- [ ] **Step 4:** 스티커 프리셋 목록, 규칙 변경, 남은 일을 보고한다.
+- [x] **Step 1:** `~/personal/project-merge/firestore.rules` 의 trip 블록에 `notes` 규칙을 반영한다. 배포하지 않는다.
+- [x] **Step 2:** 합본 파일로 규칙 테스트를 돌린다.
+- [x] **Step 3:** `npm run lint`, `npm test`, `npm run test:rules`, `npm run build`.
+- [x] **Step 4:** 스티커 프리셋 목록, 규칙 변경, 남은 일을 보고한다.
