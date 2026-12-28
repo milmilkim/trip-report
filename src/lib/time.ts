@@ -47,3 +47,7 @@ export function formatDay(date: string): string {
   const d = new Date(utcDay(date))
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAYS[d.getUTCDay()]})`
 }
+
+export function formatTime(time: string): string {
+  return time.replace(/^0/, '')
+}

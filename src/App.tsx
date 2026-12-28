@@ -6,7 +6,9 @@ import {Spinner} from '@astryxdesign/core/Spinner'
 import {Layout} from './components/Layout'
 import {AuthProvider, useAuth} from './lib/auth'
 import {Login} from './pages/Login'
+import {Trip} from './pages/Trip'
 import {Trips} from './pages/Trips'
+import {TripSettings} from './pages/TripSettings'
 
 function AppLink({href, ...rest}: ComponentProps<'a'>) {
   return <RouterLink to={href ?? ''} {...rest} />
@@ -40,8 +42,8 @@ export function App() {
             <Route path="/login" element={<Login />} />
             <Route element={<RequireAuth />}>
               <Route path="/" element={<Trips />} />
-              <Route path="/t/:tripId" element={null} />
-              <Route path="/t/:tripId/settings" element={null} />
+              <Route path="/t/:tripId" element={<Trip />} />
+              <Route path="/t/:tripId/settings" element={<TripSettings />} />
             </Route>
           </Routes>
         </AuthProvider>

@@ -1,0 +1,133 @@
+import {useState} from 'react'
+import {Navigate, useNavigate, useParams} from 'react-router-dom'
+import {Button} from '@astryxdesign/core/Button'
+import {Calendar, type DateRange, type ISODateString} from '@astryxdesign/core/Calendar'
+import {Center} from '@astryxdesign/core/Center'
+import {Field} from '@astryxdesign/core/Field'
+import {Heading} from '@astryxdesign/core/Heading'
+import {HStack} from '@astryxdesign/core/HStack'
+import {Icon} from '@astryxdesign/core/Icon'
+import {IconButton} from '@astryxdesign/core/IconButton'
+import {Selector} from '@astryxdesign/core/Selector'
+import {Spinner} from '@astryxdesign/core/Spinner'
+import {Text} from '@astryxdesign/core/Text'
+import {TextInput} from '@astryxdesign/core/TextInput'
+import {VStack} from '@astryxdesign/core/VStack'
+import {copy} from '../copy'
+import {useAuth} from '../lib/auth'
+import {dayCount, formatTime, isValidSlotRange} from '../lib/time'
+import {updateTrip, type Trip} from '../lib/trips'
+import {useTrip} from '../lib/useTrip'
+
+function slotOptions(fromHour: number, toHour: number) {
+  return Array.from({length: (toHour - fromHour) * 2 + 1}, (_, i) => {
+    const value = `${String(fromHour + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`
+    return {value, label: formatTime(value)}
+  })
+}
+const MIN_OPTIONS = slotOptions(0, 24).slice(0, -1)
+const MAX_OPTIONS = slotOptions(0, 30).slice(1)
+
+function SettingsForm({trip}: {trip: Trip}) {
+  const {email} = useAuth()
+  const navigate = useNavigate()
+  const [title, setTitle] = useState(trip.title)
+  const [range, setRange] = useState<DateRange | null>({
+    start: trip.startDate as ISODateString,
+    end: trip.endDate as ISODateString,
+  })
+  const [slotMinTime, setSlotMinTime] = useState(trip.slotMinTime)
+  const [slotMaxTime, setSlotMaxTime] = useState(trip.slotMaxTime)
+  const [members, setMembers] = useState(trip.members)
+
+  const back = () => navigate(`/t/${trip.id}`)
+  const canSave =
+    title.trim() !== '' &&
+    range !== null &&
+    dayCount(range.start, range.end) > 0 &&
+    isValidSlotRange(slotMinTime, slotMaxTime)
+
+  async function save() {
+    if (!canSave) return
+    await updateTrip(trip.id, {
+      title: title.trim(),
+      startDate: range.start,
+      endDate: range.end,
+      slotMinTime,
+      slotMaxTime,
+      members,
+    })
+    back()
+  }
+
+  return (
+    <HStack hAlign="center">
+      <VStack gap={5} padding={5} width="100%" maxWidth={480}>
+        <Heading level={1}>{copy.trip.settings}</Heading>
+        <TextInput label={copy.fields.title} value={title} onChange={setTitle} width="100%" />
+        <Field label={copy.fields.period} inputID="settings-period" isGroupLabel>
+          <Calendar mode="range" value={range} onChange={setRange} />
+        </Field>
+        <Field label={copy.fields.hours} inputID="settings-hours" isGroupLabel>
+          <HStack gap={2} vAlign="center">
+            <Selector
+              label={copy.fields.hours}
+              isLabelHidden
+              options={MIN_OPTIONS}
+              value={slotMinTime}
+              onChange={value => value && setSlotMinTime(value)}
+              width={120}
+            />
+            <Text color="secondary">~</Text>
+            <Selector
+              label={copy.fields.hours}
+              isLabelHidden
+              options={MAX_OPTIONS}
+              value={slotMaxTime}
+              onChange={value => value && setSlotMaxTime(value)}
+              width={120}
+            />
+          </HStack>
+        </Field>
+        <Field label={copy.fields.members} inputID="settings-members" isGroupLabel>
+          <VStack gap={1}>
+            {members.map(member => (
+              <HStack key={member} hAlign="between" vAlign="center" minHeight={36}>
+                <Text>{member}</Text>
+                {member !== email && (
+                  // 빼기 버튼 이름이 확정되지 않아 접근성 이름은 대상 이메일로 둔다
+                  <IconButton
+                    label={member}
+                    variant="ghost"
+                    size="sm"
+                    icon={<Icon icon="close" />}
+                    onClick={() => setMembers(members.filter(m => m !== member))}
+                  />
+                )}
+              </HStack>
+            ))}
+          </VStack>
+        </Field>
+        <HStack gap={2} hAlign="end">
+          <Button label={copy.block.cancel} onClick={back} />
+          <Button variant="primary" label={copy.block.save} isDisabled={!canSave} clickAction={save} />
+        </HStack>
+      </VStack>
+    </HStack>
+  )
+}
+
+export function TripSettings() {
+  const {tripId = ''} = useParams()
+  const trip = useTrip(tripId)
+
+  if (trip === undefined) {
+    return (
+      <Center minHeight={240}>
+        <Spinner size="lg" />
+      </Center>
+    )
+  }
+  if (trip === null) return <Navigate to="/" replace />
+  return <SettingsForm key={trip.id} trip={trip} />
+}
