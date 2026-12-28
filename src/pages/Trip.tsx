@@ -1,14 +1,14 @@
-import {useState} from 'react'
-import {Navigate, useParams} from 'react-router-dom'
+import {useParams} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
 import {Center} from '@astryxdesign/core/Center'
+import {EmptyState} from '@astryxdesign/core/EmptyState'
 import {Heading} from '@astryxdesign/core/Heading'
 import {HStack} from '@astryxdesign/core/HStack'
 import {Icon} from '@astryxdesign/core/Icon'
-import {IconButton} from '@astryxdesign/core/IconButton'
 import {Spinner} from '@astryxdesign/core/Spinner'
 import {Tab, TabList} from '@astryxdesign/core/TabList'
 import {Text} from '@astryxdesign/core/Text'
+import {useToast} from '@astryxdesign/core/Toast'
 import {VStack} from '@astryxdesign/core/VStack'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
@@ -16,18 +16,14 @@ import {formatDay} from '../lib/time'
 import {useTrip} from '../lib/useTrip'
 
 function CopyLinkButton() {
-  const [copied, setCopied] = useState(false)
+  const showToast = useToast()
 
   async function copyLink() {
     await navigator.clipboard.writeText(location.href)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    showToast({body: copy.trip.linkCopied, uniqueID: 'link-copied'})
   }
 
-  // 버튼 이름과 복사 안내 문구가 확정되지 않아 접근성 이름은 복사되는 주소로 두고, 복사됨은 아이콘으로만 알린다
-  return (
-    <IconButton label={location.href} icon={<Icon icon={copied ? 'checkDouble' : 'copy'} />} clickAction={copyLink} />
-  )
+  return <Button label={copy.trip.copyLink} icon={<Icon icon="copy" />} clickAction={copyLink} />
 }
 
 export function Trip() {
@@ -41,8 +37,13 @@ export function Trip() {
       </Center>
     )
   }
-  // 없는 여정 안내 문구가 확정되지 않아 목록으로 돌려보낸다
-  if (trip === null) return <Navigate to="/" replace />
+  if (trip === null) {
+    return (
+      <Center minHeight={360}>
+        <EmptyState title={copy.trip.notFound} headingLevel={1} />
+      </Center>
+    )
+  }
 
   return (
     <VStack gap={4} paddingBlock={5}>

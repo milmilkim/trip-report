@@ -59,11 +59,11 @@
 **Interfaces:**
 - Produces: `copy` 객체 (`src/copy.ts`), npm 스크립트 `dev`, `build`, `lint`, `test`, `test:rules`, `astryx`
 
-- [ ] **Step 1:** `spike/`를 지우고 `git init` 한다. `.gitignore`에 `node_modules`, `dist`, `.env`, `.env.local`, `.vercel`, `*.log`를 넣는다.
-- [ ] **Step 2:** 의존성을 설치한다. 스크립트와 설정 파일은 `~/personal/gyeranmali`의 `package.json`, `vitest.config.ts`, `vercel.json`, `.env.example`, `.oxlintrc.json`을 따른다. `build`는 `tsc --noEmit && vite build`, `test:rules`의 프로젝트 id는 `demo-trip`.
-- [ ] **Step 3:** `index.html`에 `<html lang="ko">`, 제목 `출장보고서`, 나눔스퀘어 네오 CSS 링크 `https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css`를 넣는다.
-- [ ] **Step 4:** Astryx 테마 편집기로 `neutral` 기반 테마 `trip`을 만들고 본문과 제목 글꼴을 `NanumSquareNeo`로 지정한 뒤 앱 기본 테마로 추가한다. 명령은 `npm run astryx -- docs`와 `npm run astryx -- experimental theme editor --help`로 확인한다.
-- [ ] **Step 5:** `src/copy.ts`에 스펙 문구 표의 확정분을 아래 키로 넣는다.
+- [x] **Step 1:** `spike/`를 지우고 `git init` 한다. `.gitignore`에 `node_modules`, `dist`, `.env`, `.env.local`, `.vercel`, `*.log`를 넣는다.
+- [x] **Step 2:** 의존성을 설치한다. 스크립트와 설정 파일은 `~/personal/gyeranmali`의 `package.json`, `vitest.config.ts`, `vercel.json`, `.env.example`, `.oxlintrc.json`을 따른다. `build`는 `tsc --noEmit && vite build`, `test:rules`의 프로젝트 id는 `demo-trip`.
+- [x] **Step 3:** `index.html`에 `<html lang="ko">`, 제목 `출장보고서`, 나눔스퀘어 네오 CSS 링크 `https://hangeul.pstatic.net/hangeul_static/css/nanum-square-neo.css`를 넣는다.
+- [x] **Step 4:** Astryx 테마 편집기로 `neutral` 기반 테마 `trip`을 만들고 본문과 제목 글꼴을 `NanumSquareNeo`로 지정한 뒤 앱 기본 테마로 추가한다. 명령은 `npm run astryx -- docs`와 `npm run astryx -- experimental theme editor --help`로 확인한다.
+- [x] **Step 5:** `src/copy.ts`에 스펙 문구 표의 확정분을 아래 키로 넣는다.
 
 ```ts
 export const copy = {
@@ -82,10 +82,10 @@ export const copy = {
 } as const
 ```
 
-- [ ] **Step 6:** `src/main.tsx`에서 Astryx reset과 테마를 장착하고 `App`은 `copy.appName`을 `Heading`으로 띄우기만 한다.
-- [ ] **Step 7:** `npm run build`와 `npm run lint`를 실행한다. Expected: 둘 다 오류 없이 끝남.
-- [ ] **Step 8:** `npm run dev`로 띄워 제목 글꼴의 computed `font-family`가 `NanumSquareNeo`로 시작하는지 확인한다.
-- [ ] **Step 9:** 커밋 `chore: 프로젝트 뼈대와 Astryx 테마 구성`
+- [x] **Step 6:** `src/main.tsx`에서 Astryx reset과 테마를 장착하고 `App`은 `copy.appName`을 `Heading`으로 띄우기만 한다.
+- [x] **Step 7:** `npm run build`와 `npm run lint`를 실행한다. Expected: 둘 다 오류 없이 끝남.
+- [x] **Step 8:** `npm run dev`로 띄워 제목 글꼴의 computed `font-family`가 `NanumSquareNeo`로 시작하는지 확인한다.
+- [x] **Step 9:** 커밋 `chore: 프로젝트 뼈대와 Astryx 테마 구성`
 
 ### Task 2: 날짜와 시각 유틸
 
@@ -107,7 +107,7 @@ export function blockToEvent(block: Block): { id: string; title: string; start: 
 export function formatDay(date: string): string
 ```
 
-- [ ] **Step 1: 실패하는 테스트 작성**
+- [x] **Step 1: 실패하는 테스트 작성**
 
 ```ts
 describe('dayCount', () => {
@@ -156,10 +156,10 @@ describe('formatDay', () => {
 })
 ```
 
-- [ ] **Step 2:** `npm test` 실행. Expected: FAIL, `time.ts`가 없음.
-- [ ] **Step 3:** `src/lib/time.ts`를 구현한다. `toLocalString`은 `getUTC*`만 쓴다. `formatDay`는 `Date.UTC`로 요일을 구한다.
-- [ ] **Step 4:** `npm test` 실행. Expected: PASS.
-- [ ] **Step 5:** 커밋 `feat: 날짜와 시각 유틸 추가`
+- [x] **Step 2:** `npm test` 실행. Expected: FAIL, `time.ts`가 없음.
+- [x] **Step 3:** `src/lib/time.ts`를 구현한다. `toLocalString`은 `getUTC*`만 쓴다. `formatDay`는 `Date.UTC`로 요일을 구한다.
+- [x] **Step 4:** `npm test` 실행. Expected: PASS.
+- [x] **Step 5:** 커밋 `feat: 날짜와 시각 유틸 추가`
 
 ### Task 3: 보안 규칙
 
@@ -170,7 +170,7 @@ describe('formatDay', () => {
 **Interfaces:**
 - Produces: `trip_trips/{tid}`와 `trip_trips/{tid}/blocks/{bid}`에 대한 규칙. 내용은 스펙 "권한"의 규칙 블록 그대로.
 
-- [ ] **Step 1: 실패하는 테스트 작성.** 구성은 `~/personal/gyeranmali/tests/rules.test.ts`를 따르되 `projectId: 'demo-trip'`. 로그인 컨텍스트는 `env.authenticatedContext(uid, { email, email_verified: true })`. 준비 데이터는 `trip_trips/t1` = `{ title: 't', startDate: '2027-02-03', endDate: '2027-02-07', slotMinTime: '07:00', slotMaxTime: '24:00', members: ['alice@x.com'] }`와 그 아래 `blocks/b1`. 테스트 목록:
+- [x] **Step 1: 실패하는 테스트 작성.** 구성은 `~/personal/gyeranmali/tests/rules.test.ts`를 따르되 `projectId: 'demo-trip'`. 로그인 컨텍스트는 `env.authenticatedContext(uid, { email, email_verified: true })`. 준비 데이터는 `trip_trips/t1` = `{ title: 't', startDate: '2027-02-03', endDate: '2027-02-07', slotMinTime: '07:00', slotMaxTime: '24:00', members: ['alice@x.com'] }`와 그 아래 `blocks/b1`. 테스트 목록:
 
 ```
 동행이 아니면 여정과 블록을 읽지 못한다            bob: getDoc(t1), getDoc(t1/blocks/b1) → assertFails
@@ -188,10 +188,10 @@ describe('formatDay', () => {
 내 여정 목록 조회                                 alice: getDocs(query(collection('trip_trips'), where('members','array-contains','alice@x.com'))) → assertSucceeds
 ```
 
-- [ ] **Step 2:** `npm run test:rules` 실행. Expected: FAIL, 규칙 파일이 없음.
-- [ ] **Step 3:** `firestore.rules`에 스펙의 규칙 블록을 `rules_version = '2'`와 `service cloud.firestore` 틀 안에 넣는다. `firebase.json`과 `.firebaserc`는 계란말이와 같은 형태로 만든다.
-- [ ] **Step 4:** `npm run test:rules` 실행. Expected: 13개 PASS.
-- [ ] **Step 5:** 커밋 `feat: 여정 보안 규칙과 규칙 테스트 추가`
+- [x] **Step 2:** `npm run test:rules` 실행. Expected: FAIL, 규칙 파일이 없음.
+- [x] **Step 3:** `firestore.rules`에 스펙의 규칙 블록을 `rules_version = '2'`와 `service cloud.firestore` 틀 안에 넣는다. `firebase.json`과 `.firebaserc`는 계란말이와 같은 형태로 만든다.
+- [x] **Step 4:** `npm run test:rules` 실행. Expected: 13개 PASS.
+- [x] **Step 5:** 커밋 `feat: 여정 보안 규칙과 규칙 테스트 추가`
 
 ### Task 4: 로그인과 라우팅
 
@@ -212,15 +212,15 @@ export function AuthProvider(props: { children: ReactNode }): JSX.Element
 export function useAuth(): { user: User | null; email: string; loading: boolean; signIn(): Promise<void>; signOut(): Promise<void> }
 ```
 
-- [ ] **Step 1:** 사용자가 `.env`를 채웠는지 확인한다 (계란말이 `.env`와 같은 값). 없으면 멈추고 요청한다.
-- [ ] **Step 2:** `firebase.ts`를 계란말이 `src/lib/firebase.ts`와 같은 env 이름으로 만든다. `email`은 `user?.email ?? ''`.
-- [ ] **Step 3:** `auth.tsx`를 구현한다. `signIn`은 `signInWithPopup`과 `GoogleAuthProvider`.
-- [ ] **Step 4:** 라우트를 만든다: `/login`, `/`, `/t/:tripId`, `/t/:tripId/settings`. 로그인하지 않은 채 `/login` 밖의 주소를 열면 `/login`으로 보내고 원래 주소를 `location.state.from`에 담는다. 로그인하면 그 주소로 돌아간다. 없으면 `/`.
-- [ ] **Step 5:** `Layout`은 왼쪽에 `copy.appName`, 가운데 `copy.nav.trips` 링크, 오른쪽에 계정 아바타와 `copy.nav.signOut` 메뉴를 둔다. `navigator.onLine`이 false면 `copy.offline`을 `Banner`로 띄운다.
-- [ ] **Step 6:** `Login`은 `copy.appName`과 `copy.login.google` 버튼 하나.
-- [ ] **Step 7:** `npm run build` 실행. Expected: 통과.
-- [ ] **Step 8:** 화면 확인. 로그아웃 상태로 `/t/abc`를 열면 `/login`으로 가고, 로그인하면 `/t/abc`로 돌아온다.
-- [ ] **Step 9:** 커밋 `feat: Google 로그인과 라우팅 가드 추가`
+- [x] **Step 1:** 사용자가 `.env`를 채웠는지 확인한다 (계란말이 `.env`와 같은 값). 없으면 멈추고 요청한다.
+- [x] **Step 2:** `firebase.ts`를 계란말이 `src/lib/firebase.ts`와 같은 env 이름으로 만든다. `email`은 `user?.email ?? ''`.
+- [x] **Step 3:** `auth.tsx`를 구현한다. `signIn`은 `signInWithPopup`과 `GoogleAuthProvider`.
+- [x] **Step 4:** 라우트를 만든다: `/login`, `/`, `/t/:tripId`, `/t/:tripId/settings`. 로그인하지 않은 채 `/login` 밖의 주소를 열면 `/login`으로 보내고 원래 주소를 `location.state.from`에 담는다. 로그인하면 그 주소로 돌아간다. 없으면 `/`.
+- [x] **Step 5:** `Layout`은 왼쪽에 `copy.appName`, 가운데 `copy.nav.trips` 링크, 오른쪽에 계정 아바타와 `copy.nav.signOut` 메뉴를 둔다. `navigator.onLine`이 false면 `copy.offline`을 `Banner`로 띄운다.
+- [x] **Step 6:** `Login`은 `copy.appName`과 `copy.login.google` 버튼 하나.
+- [x] **Step 7:** `npm run build` 실행. Expected: 통과.
+- [x] **Step 8:** 화면 확인. 로그아웃 상태로 `/t/abc`를 열면 `/login`으로 가고, 로그인하면 `/t/abc`로 돌아온다.
+- [x] **Step 9:** 커밋 `feat: Google 로그인과 라우팅 가드 추가`
 
 ### Task 5: 여정 데이터와 여정 목록
 
@@ -245,11 +245,11 @@ export function updateBlock(tripId: string, blockId: string, patch: Partial<Omit
 export function deleteBlock(tripId: string, blockId: string): Promise<void>
 ```
 
-- [ ] **Step 1:** `trips.ts`를 구현한다. `createTrip`은 `slotMinTime: '07:00'`, `slotMaxTime: '24:00'`, `members: [email]`, `createdAt: serverTimestamp()`로 만들고 새 문서 id를 돌려준다. `joinTrip`은 `updateDoc(ref, { members: arrayUnion(email) })`가 성공하면 true, 거부되거나 문서가 없으면 false. `subscribeTrips`는 `where('members', 'array-contains', email)`. `subscribeTrip`은 `permission-denied` 오류일 때 `onDenied`를 부른다. `updateBlock`과 `deleteBlock`은 문서가 이미 없을 때의 오류를 삼킨다.
-- [ ] **Step 2:** `Trips` 화면을 만든다. 여정이 없으면 `copy.trips.empty`, 있으면 이름과 기간(`formatDay`)을 담은 `ClickableCard` 목록. `copy.trips.create` 버튼을 누르면 `copy.fields.title`과 `copy.fields.period`(Astryx `Calendar` 기간 선택)를 받는 창이 뜨고, 저장하면 `createTrip` 뒤 `/t/{id}`로 간다. 이름이 비었거나 `dayCount`가 0이면 `copy.block.save` 버튼을 비활성화한다.
-- [ ] **Step 3:** `npm run build` 실행. Expected: 통과.
-- [ ] **Step 4:** 화면 확인. 여정을 만들면 목록에 뜨고, 새로고침해도 남아 있다.
-- [ ] **Step 5:** 커밋 `feat: 여정 목록과 새 여정 만들기 추가`
+- [x] **Step 1:** `trips.ts`를 구현한다. `createTrip`은 `slotMinTime: '07:00'`, `slotMaxTime: '24:00'`, `members: [email]`, `createdAt: serverTimestamp()`로 만들고 새 문서 id를 돌려준다. `joinTrip`은 `updateDoc(ref, { members: arrayUnion(email) })`가 성공하면 true, 거부되거나 문서가 없으면 false. `subscribeTrips`는 `where('members', 'array-contains', email)`. `subscribeTrip`은 `permission-denied` 오류일 때 `onDenied`를 부른다. `updateBlock`과 `deleteBlock`은 문서가 이미 없을 때의 오류를 삼킨다.
+- [x] **Step 2:** `Trips` 화면을 만든다. 여정이 없으면 `copy.trips.empty`, 있으면 이름과 기간(`formatDay`)을 담은 `ClickableCard` 목록. `copy.trips.create` 버튼을 누르면 `copy.fields.title`과 `copy.fields.period`(Astryx `Calendar` 기간 선택)를 받는 창이 뜨고, 저장하면 `createTrip` 뒤 `/t/{id}`로 간다. 이름이 비었거나 `dayCount`가 0이면 `copy.block.save` 버튼을 비활성화한다.
+- [x] **Step 3:** `npm run build` 실행. Expected: 통과.
+- [x] **Step 4:** 화면 확인. 여정을 만들면 목록에 뜨고, 새로고침해도 남아 있다.
+- [x] **Step 5:** 커밋 `feat: 여정 목록과 새 여정 만들기 추가`
 
 ### Task 6: 여정 화면, 링크 참여, 설정
 
@@ -261,17 +261,17 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
 - Consumes: `subscribeTrip`, `joinTrip`, `updateTrip`, `Trip` (Task 5), `isValidSlotRange`, `dayCount`, `formatDay` (Task 2)
 - Produces: `Trip.tsx`가 타임테이블을 넣을 자리. Task 7이 `<Timetable trip={trip} />`를 여기에 넣는다.
 
-- [ ] **Step 1:** `Trip` 화면의 열기 순서를 구현한다. 먼저 `subscribeTrip`으로 구독한다. `onDenied`가 불리면 `joinTrip`을 시도하고, true면 다시 구독한다. false면 없는 여정 상태로 둔다. 이 순서인 이유는 이미 동행인 사람이 오프라인에서 열 때 참여 쓰기를 기다리지 않게 하기 위해서다.
-- [ ] **Step 2:** 없는 여정 상태의 안내 문구는 스펙 "검토 전" 표에 있다. 사용자 확정 전이므로 문구 없이 `/`로 돌려보낸다. 확정되면 `EmptyState`로 바꾼다.
-- [ ] **Step 3:** 여정 머리를 만든다: 이름, `formatDay(startDate) ~ formatDay(endDate)`, `copy.trip.memberCount(members.length)`, `copy.trip.settings` 버튼. 그 아래 `copy.trip.tabTimetable` 탭 하나. 링크 복사 버튼은 문구 확정 전이므로 아이콘만 있는 버튼으로 두고 `navigator.clipboard.writeText(location.href)`를 부른다.
-- [ ] **Step 4:** `TripSettings`를 만든다. `copy.fields`의 네 항목: 이름(`TextInput`), 기간(`Calendar` 기간 선택), 표시 시간(시작과 끝, 30분 단위 선택. 끝은 `30:00`까지), 동행(이메일 목록. 본인이 아닌 줄에만 빼기 버튼). `dayCount`가 0이거나 `isValidSlotRange`가 false면 저장 버튼을 비활성화한다. 저장은 `updateTrip`.
-- [ ] **Step 5:** `npm run build` 실행. Expected: 통과.
-- [ ] **Step 6:** 화면 확인.
+- [x] **Step 1:** `Trip` 화면의 열기 순서를 구현한다. 먼저 `subscribeTrip`으로 구독한다. `onDenied`가 불리면 `joinTrip`을 시도하고, true면 다시 구독한다. false면 없는 여정 상태로 둔다. 이 순서인 이유는 이미 동행인 사람이 오프라인에서 열 때 참여 쓰기를 기다리지 않게 하기 위해서다.
+- [x] **Step 2:** 없는 여정 상태의 안내 문구는 스펙 "검토 전" 표에 있다. 사용자 확정 전이므로 문구 없이 `/`로 돌려보낸다. 확정되면 `EmptyState`로 바꾼다.
+- [x] **Step 3:** 여정 머리를 만든다: 이름, `formatDay(startDate) ~ formatDay(endDate)`, `copy.trip.memberCount(members.length)`, `copy.trip.settings` 버튼. 그 아래 `copy.trip.tabTimetable` 탭 하나. 링크 복사 버튼은 문구 확정 전이므로 아이콘만 있는 버튼으로 두고 `navigator.clipboard.writeText(location.href)`를 부른다.
+- [x] **Step 4:** `TripSettings`를 만든다. `copy.fields`의 네 항목: 이름(`TextInput`), 기간(`Calendar` 기간 선택), 표시 시간(시작과 끝, 30분 단위 선택. 끝은 `30:00`까지), 동행(이메일 목록. 본인이 아닌 줄에만 빼기 버튼). `dayCount`가 0이거나 `isValidSlotRange`가 false면 저장 버튼을 비활성화한다. 저장은 `updateTrip`.
+- [x] **Step 5:** `npm run build` 실행. Expected: 통과.
+- [x] **Step 6:** 화면 확인.
   - 다른 Google 계정으로 여정 주소를 열면 바로 여정이 보이고 동행 수가 1 늘어난다.
   - 없는 주소 `/t/nope`를 열면 `/`로 간다.
   - 기간 종료일을 시작일 앞으로 고르면 저장 버튼이 비활성화된다.
   - 개발자 도구에서 네트워크를 끊고 이미 동행인 여정을 새로고침하면 여정이 열린다.
-- [ ] **Step 7:** 커밋 `feat: 여정 화면과 링크 참여, 여정 설정 추가`
+- [x] **Step 7:** 커밋 `feat: 여정 화면과 링크 참여, 여정 설정 추가`
 
 ### Task 7: 타임테이블
 
@@ -283,7 +283,7 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
 - Consumes: `Trip`, `subscribeBlocks`, `addBlock`, `updateBlock`, `deleteBlock` (Task 5), `Block`, `BLOCK_COLORS`, `blockToEvent`, `toLocalString`, `dayCount` (Task 2)
 - Produces: `export function Timetable(props: { trip: Trip }): JSX.Element`, `export function BlockDialog(props: { block: Omit<Block, 'id'> & { id?: string }; onSave(patch: { text: string; memo: string; color: BlockColor | '' }): void; onDelete?(): void; onClose(): void }): JSX.Element`
 
-- [ ] **Step 1:** `timetable.css`에서 `.timetable` 아래에 FullCalendar 변수를 Astryx 토큰에 연결한다.
+- [x] **Step 1:** `timetable.css`에서 `.timetable` 아래에 FullCalendar 변수를 Astryx 토큰에 연결한다.
 
 ```css
 .timetable {
@@ -303,7 +303,7 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
 }
 ```
 
-- [ ] **Step 2:** `Timetable`에서 FullCalendar를 아래 옵션으로 띄운다.
+- [x] **Step 2:** `Timetable`에서 FullCalendar를 아래 옵션으로 띄운다.
 
 | 옵션 | 값 |
 |---|---|
@@ -322,16 +322,16 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
 | `selectMinDistance` | `12` |
 | `events` | `blocks.map(blockToEvent)` |
 
-- [ ] **Step 3:** 시간 표기가 `7:00`, `13:30`, 날짜 머리가 `2/3 (수)` 형식이 되도록 `slotLabelFormat`, `eventTimeFormat`, `dayHeaderFormat`을 맞춘다. 옵션 타입은 `node_modules/@fullcalendar/react/chunks/*.d.ts`에서 확인한다.
-- [ ] **Step 4:** 조작을 연결한다.
+- [x] **Step 3:** 시간 표기가 `7:00`, `13:30`, 날짜 머리가 `2/3 (수)` 형식이 되도록 `slotLabelFormat`, `eventTimeFormat`, `dayHeaderFormat`을 맞춘다. 옵션 타입은 `node_modules/@fullcalendar/react/chunks/*.d.ts`에서 확인한다.
+- [x] **Step 4:** 조작을 연결한다.
   - `select`: 먼저 `info.view.calendar.unselect()`를 부르고, `toLocalString(info.start)`, `toLocalString(info.end)`로 빈 블록의 `BlockDialog`를 연다. 글이 빈 채로 닫으면 아무것도 만들지 않는다. 저장하면 `addBlock`.
   - `eventClick`: 그 블록의 `BlockDialog`를 연다. 저장은 `updateBlock`, 삭제는 `deleteBlock`.
   - `eventChange`: `updateBlock(trip.id, id, { start: toLocalString(event.start), end: toLocalString(event.end) })`.
-- [ ] **Step 5:** `BlockDialog`를 만든다. `copy.block.text`(여러 줄 `TextArea`), `copy.block.memo`(`TextArea`), 색 선택(`BLOCK_COLORS` 8개와 `copy.block.noColor`), `copy.block.save`, `copy.block.cancel`, 기존 블록일 때만 `copy.block.remove`. 768px 이상은 `Dialog`, 미만은 `BottomSheet`.
-- [ ] **Step 6:** 메모가 있는 블록은 블록 오른쪽 위에 작은 점 표시를 붙인다 (`eventContent` 또는 `eventClass`와 CSS). 긴 글은 블록 밖으로 넘치지 않고 잘리게 한다.
-- [ ] **Step 7:** `Trip.tsx`의 타임테이블 자리에 `<Timetable trip={trip} />`를 넣는다.
-- [ ] **Step 8:** `npm run build`와 `npm test` 실행. Expected: 통과.
-- [ ] **Step 9:** 화면 확인.
+- [x] **Step 5:** `BlockDialog`를 만든다. `copy.block.text`(여러 줄 `TextArea`), `copy.block.memo`(`TextArea`), 색 선택(`BLOCK_COLORS` 8개와 `copy.block.noColor`), `copy.block.save`, `copy.block.cancel`, 기존 블록일 때만 `copy.block.remove`. 768px 이상은 `Dialog`, 미만은 `BottomSheet`.
+- [x] **Step 6:** 메모가 있는 블록은 블록 오른쪽 위에 작은 점 표시를 붙인다 (`eventContent` 또는 `eventClass`와 CSS). 긴 글은 블록 밖으로 넘치지 않고 잘리게 한다.
+- [x] **Step 7:** `Trip.tsx`의 타임테이블 자리에 `<Timetable trip={trip} />`를 넣는다.
+- [x] **Step 8:** `npm run build`와 `npm test` 실행. Expected: 통과.
+- [x] **Step 9:** 화면 확인.
   - 빈 칸 클릭으로는 블록이 안 생기고, 끌면 창이 뜨고, 글을 넣어 저장하면 블록 하나만 생긴다.
   - 블록을 다른 날짜로 옮기고 끝을 끌어 늘린 뒤 새로고침해도 그대로다.
   - 다른 브라우저(다른 계정)에서 같은 여정을 열어두면 변경이 새로고침 없이 반영된다.
@@ -339,7 +339,7 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
   - 표시 시간을 `10:00`부터로 좁혔다가 다시 `07:00`으로 넓히면 9시 블록이 그대로 있다.
   - 한쪽에서 블록을 지운 뒤 다른 쪽에서 열려 있던 그 블록의 창을 저장해도 오류 화면이 뜨지 않고 창이 닫힌다.
   - 폰 너비(375px)에서 하루씩 보이고 이전, 다음으로 날짜를 넘길 수 있다.
-- [ ] **Step 10:** 커밋 `feat: 끌어서 짜는 타임테이블 추가`
+- [x] **Step 10:** 커밋 `feat: 끌어서 짜는 타임테이블 추가`
 
 ### Task 8: 디자인 점검과 규칙 합본
 
@@ -348,9 +348,9 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void>
 - Modify: 필요한 화면 파일과 테마
 
 - [ ] **Step 1:** 로그인, 여정 목록, 여정, 설정, 블록 창을 PC 너비와 폰 너비에서 스크린샷으로 찍어 사용자에게 보인다. 통과 기준은 스펙 "디자인"대로 사용자 판단이다. 지적받은 곳을 고친다.
-- [ ] **Step 2:** 스펙 "검토 전" 문구 3개의 확정 여부를 사용자에게 확인하고, 확정된 것만 `copy.ts`와 화면에 넣는다.
-- [ ] **Step 3:** `~/personal/project-merge/firestore.rules`의 마지막 `match` 블록 뒤, 닫는 중괄호 두 개 앞에 `// ===== 출장보고서 (trip-report) / trip_ prefix 컬렉션 =====` 주석과 이 앱의 함수 3개, `match /trip_trips/{tid}` 블록을 붙인다. 기존 블록은 건드리지 않는다. 룰렛 규칙은 추가하지 않는다.
-- [ ] **Step 4:** 합본 파일로 규칙 테스트를 한 번 돌린다: `tests/rules.test.ts`가 읽는 규칙 경로를 환경 변수 `RULES_FILE`로 바꿀 수 있게 하고 `RULES_FILE=~/personal/project-merge/firestore.rules npm run test:rules`. Expected: 13개 PASS.
-- [ ] **Step 5:** `npm run lint`, `npm test`, `npm run test:rules`, `npm run build` 실행. Expected: 전부 통과.
+- [x] **Step 2:** 스펙 "검토 전" 문구 3개의 확정 여부를 사용자에게 확인하고, 확정된 것만 `copy.ts`와 화면에 넣는다.
+- [x] **Step 3:** `~/personal/project-merge/firestore.rules`의 마지막 `match` 블록 뒤, 닫는 중괄호 두 개 앞에 `// ===== 출장보고서 (trip-report) / trip_ prefix 컬렉션 =====` 주석과 이 앱의 함수 3개, `match /trip_trips/{tid}` 블록을 붙인다. 기존 블록은 건드리지 않는다. 룰렛 규칙은 추가하지 않는다.
+- [x] **Step 4:** 합본 파일로 규칙 테스트를 한 번 돌린다: `tests/rules.test.ts`가 읽는 규칙 경로를 환경 변수 `RULES_FILE`로 바꿀 수 있게 하고 `RULES_FILE=~/personal/project-merge/firestore.rules npm run test:rules`. Expected: 13개 PASS.
+- [x] **Step 5:** `npm run lint`, `npm test`, `npm run test:rules`, `npm run build` 실행. Expected: 전부 통과.
 - [ ] **Step 6:** 커밋 `chore: 1단계 디자인 점검 반영`. `project-merge` 레포의 규칙 변경은 그 레포에서 따로 커밋한다.
-- [ ] **Step 7:** 사용자에게 남은 일을 알린다: 규칙 배포 확인, Firebase 승인된 도메인에 버셀 도메인 추가, 버셀에 레포 연결.
+- [x] **Step 7:** 사용자에게 남은 일을 알린다: 규칙 배포 확인, Firebase 승인된 도메인에 버셀 도메인 추가, 버셀에 레포 연결.

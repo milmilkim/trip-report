@@ -1,9 +1,10 @@
 import {useState} from 'react'
-import {Navigate, useNavigate, useParams} from 'react-router-dom'
+import {useNavigate, useParams} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
 import {Card} from '@astryxdesign/core/Card'
 import {Calendar, type DateRange, type ISODateString} from '@astryxdesign/core/Calendar'
 import {Center} from '@astryxdesign/core/Center'
+import {EmptyState} from '@astryxdesign/core/EmptyState'
 import {Field} from '@astryxdesign/core/Field'
 import {Heading} from '@astryxdesign/core/Heading'
 import {HStack} from '@astryxdesign/core/HStack'
@@ -133,6 +134,12 @@ export function TripSettings() {
       </Center>
     )
   }
-  if (trip === null) return <Navigate to="/" replace />
+  if (trip === null) {
+    return (
+      <Center minHeight={360}>
+        <EmptyState title={copy.trip.notFound} headingLevel={1} />
+      </Center>
+    )
+  }
   return <SettingsForm key={trip.id} trip={trip} />
 }
