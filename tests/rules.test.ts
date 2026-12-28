@@ -12,10 +12,11 @@ const B1 = `${T1}/blocks/b1`
 const as = (name: string, verified = true) =>
   env.authenticatedContext(name, {email: `${name}@x.com`, email_verified: verified}).firestore()
 
+// 에뮬레이터 주소는 emulators:exec가 넣어주는 FIRESTORE_EMULATOR_HOST에서 읽힌다
 beforeAll(async () => {
   env = await initializeTestEnvironment({
     projectId: 'demo-trip',
-    firestore: {rules: readFileSync(process.env.RULES_FILE ?? 'firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080},
+    firestore: {rules: readFileSync(process.env.RULES_FILE ?? 'firestore.rules', 'utf8')},
   })
 })
 afterAll(() => env.cleanup())

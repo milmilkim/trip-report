@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {blockToEvent, dayCount, formatDay, formatTime, isValidSlotRange, sameColumn, toLocalString, validRangeEnd} from './time'
+import {blockToEvent, dayCount, flightEnd, flightTitle, formatDay, formatTime, isValidSlotRange, sameColumn, toLocalString, validRangeEnd} from './time'
 
 describe('dayCount', () => {
   it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
@@ -37,7 +37,7 @@ describe('blockToEvent', () => {
     const e = blockToEvent({ ...base, color: 'purple' })
     expect(e).toMatchObject({ id: 'b1', title: '출국', start: '2027-02-03T09:00', end: '2027-02-03T10:30',
       color: 'var(--color-background-purple)', contrastColor: 'var(--color-text-primary)' })
-    expect(e.extendedProps).toEqual({ memo: '', colorKey: 'purple' })
+    expect(e.extendedProps).toMatchObject({ memo: '', colorKey: 'purple' })
   })
   it('색 없는 블록은 surface 배경', () =>
     expect(blockToEvent({ ...base, color: '' }).color).toBe('var(--color-background-surface)'))
@@ -67,4 +67,25 @@ describe('sameColumn', () => {
     expect(sameColumn('2027-02-03T23:00', '2027-02-04T01:00', '07:00')).toBe(true))
   it('끝이 다음 날 표시 시작 시각과 같으면 같은 열', () =>
     expect(sameColumn('2027-02-03T22:00', '2027-02-04T07:00', '07:00')).toBe(true))
+})
+describe('항공편', () => {
+  const flight = {
+    id: 'f1', kind: 'flight' as const, direction: 'out' as const,
+    start: '2027-02-13T10:20', end: '2027-02-13T13:10', text: '', memo: '', color: '' as const,
+    from: '인천', to: '신치토세', airline: '제주항공', flightNo: '7C1901',
+  }
+  it('도착 시각이 출발보다 늦으면 같은 날', () =>
+    expect(flightEnd('2027-02-13', '10:20', '13:10')).toBe('2027-02-13T13:10'))
+  it('도착 시각이 출발보다 이르면 다음 날', () =>
+    expect(flightEnd('2027-02-13', '23:30', '01:10')).toBe('2027-02-14T01:10'))
+  it('표에 보일 글은 시각과 공항, 항공사와 편명', () =>
+    expect(flightTitle(flight)).toBe('10:20 인천 → 13:10 신치토세\n제주항공 7C1901'))
+  it('항공편은 분 단위 시각 그대로, 옮기거나 늘릴 수 없는 이벤트가 된다', () => {
+    const e = blockToEvent(flight)
+    expect(e).toMatchObject({start: '2027-02-13T10:20', end: '2027-02-13T13:10', editable: false,
+      color: 'var(--color-background-cyan)', title: '10:20 인천 → 13:10 신치토세\n제주항공 7C1901'})
+    expect(e.extendedProps.kind).toBe('flight')
+  })
+  it('일반 블록은 옮길 수 있다', () =>
+    expect(blockToEvent({...flight, kind: undefined, text: '출국'}).editable).toBe(true))
 })

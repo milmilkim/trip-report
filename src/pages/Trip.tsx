@@ -1,3 +1,4 @@
+import {useState} from 'react'
 import {useParams} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
 import {Center} from '@astryxdesign/core/Center'
@@ -10,6 +11,7 @@ import {Tab, TabList} from '@astryxdesign/core/TabList'
 import {Text} from '@astryxdesign/core/Text'
 import {useToast} from '@astryxdesign/core/Toast'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Flights} from '../components/Flights'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
 import {formatDay} from '../lib/time'
@@ -34,6 +36,7 @@ function CopyLinkButton() {
 export function Trip() {
   const {tripId = ''} = useParams()
   const trip = useTrip(tripId)
+  const [tab, setTab] = useState('timetable')
 
   if (trip === undefined) {
     return (
@@ -68,12 +71,14 @@ export function Trip() {
             <Button label={copy.trip.settings} href={`/t/${trip.id}/settings`} />
           </HStack>
         </HStack>
-        <TabList value="timetable" onChange={() => {}} hasDivider>
+        <TabList value={tab} onChange={setTab} hasDivider>
           <Tab value="timetable" label={copy.trip.tabTimetable} />
+          <Tab value="flights" label={copy.trip.tabFlights} />
         </TabList>
       </VStack>
       <VStack paddingInline={5}>
-        <Timetable trip={trip} />
+        {tab === 'timetable' && <Timetable trip={trip} />}
+        {tab === 'flights' && <Flights trip={trip} />}
       </VStack>
     </VStack>
   )

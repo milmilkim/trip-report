@@ -1,6 +1,21 @@
 export const BLOCK_COLORS = ['purple', 'blue', 'orange', 'green', 'pink', 'yellow', 'teal', 'gray'] as const
 export type BlockColor = (typeof BLOCK_COLORS)[number]
-export type Block = {id: string; start: string; end: string; text: string; memo: string; color: BlockColor | ''}
+export type Block = {
+  id: string
+  start: string
+  end: string
+  text: string
+  memo: string
+  color: BlockColor | ''
+  sticker?: string
+  images?: string[]
+  kind?: 'flight'
+  direction?: 'out' | 'back'
+  from?: string
+  to?: string
+  airline?: string
+  flightNo?: string
+}
 
 const DAY_MS = 86_400_000
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -32,14 +47,23 @@ export function toLocalString(date: Date): string {
 }
 
 export function blockToEvent(block: Block) {
+  const isFlight = block.kind === 'flight'
   return {
     id: block.id,
-    title: block.text,
+    title: isFlight ? flightTitle(block) : block.text,
     start: block.start,
     end: block.end,
-    color: `var(--color-background-${block.color || 'surface'})`,
+    color: `var(--color-background-${isFlight ? 'cyan' : block.color || 'surface'})`,
     contrastColor: 'var(--color-text-primary)',
-    extendedProps: {memo: block.memo, colorKey: block.color},
+    // 항공편은 항공 탭에서만 고친다
+    editable: !isFlight,
+    extendedProps: {
+      memo: block.memo,
+      colorKey: block.color,
+      kind: block.kind ?? '',
+      sticker: block.sticker ?? '',
+      imageCount: block.images?.length ?? 0,
+    },
   }
 }
 
@@ -63,4 +87,20 @@ export function sameColumn(start: string, end: string, slotMinTime: string): boo
   const column = (time: string, shift = 0) =>
     Math.floor((Date.parse(`${time}:00Z`) / 60_000 - slotMinutes(slotMinTime) - shift) / (24 * 60))
   return column(start) === column(end, 1)
+}
+
+// 도착 시각이 출발 시각보다 이르면 다음 날 도착으로 본다. 날짜 입력칸을 하나만 두기 위해서다
+export function flightEnd(date: string, depart: string, arrive: string): string {
+  const day = arrive > depart ? date : new Date(utcDay(date) + DAY_MS).toISOString().slice(0, 10)
+  return `${day}T${arrive}`
+}
+
+export function flightTitle(flight: Omit<Block, 'id'>): string {
+  const time = (at: string) => formatTime(at.slice(11))
+  return [
+    `${time(flight.start)} ${flight.from ?? ''} → ${time(flight.end)} ${flight.to ?? ''}`,
+    `${flight.airline ?? ''} ${flight.flightNo ?? ''}`.trim(),
+  ]
+    .filter(Boolean)
+    .join('\n')
 }

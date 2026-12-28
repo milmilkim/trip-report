@@ -23,7 +23,10 @@ export const db = initializeFirestore(app, {
 // 게시판, 계란말이와 Firebase 프로젝트를 같이 쓰므로 컬렉션은 trip_ prefix로 나눈다
 export const TRIPS = 'trip_trips'
 
+// 포트는 firebase emulators:exec가 알려주는 주소를 따른다. 다른 에뮬레이터가 기본 포트를 쓰고 있으면 firebase.alt.json으로 띄운다
 if (import.meta.env.VITE_EMULATOR) {
-  connectAuthEmulator(auth, 'http://127.0.0.1:9099', {disableWarnings: true})
-  connectFirestoreEmulator(db, '127.0.0.1', 8080)
+  const authHost: string = import.meta.env.VITE_AUTH_EMULATOR_HOST || '127.0.0.1:9099'
+  const [host, port] = (import.meta.env.VITE_FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080').split(':')
+  connectAuthEmulator(auth, `http://${authHost}`, {disableWarnings: true})
+  connectFirestoreEmulator(db, host, Number(port))
 }

@@ -25,12 +25,12 @@
 
 **Files:** `src/lib/time.ts`(+test), `src/lib/trips.ts`, `src/copy.ts`, `src/components/FlightDialog.tsx`, `src/components/Flights.tsx`, `src/components/Timetable.tsx`, `src/pages/Trip.tsx`
 
-- [ ] **Step 1:** `Block`에 선택 필드 `kind`, `direction`, `from`, `to`, `airline`, `flightNo`, `sticker`, `images`를 더한다. `blockToEvent`가 항공편을 옮기거나 늘릴 수 없는 이벤트로 바꾸는 테스트를 먼저 쓴다. 도착 시각이 출발 시각보다 이르면 다음 날로 보는 `flightEnd(date, depart, arrive)` 테스트도 쓴다.
-- [ ] **Step 2:** 구현한다. 항공편 블록의 색은 고정(`cyan`)이다.
-- [ ] **Step 3:** `copy.ts`에 확정 문구(항공, 메모, 가는편, 오는편, 항공편 추가, 날짜, 출발, 도착, 공항, 항공사, 편명, 스티커, 스티커 없음)를 넣는다.
-- [ ] **Step 4:** `FlightDialog`(구분, 날짜, 출발 시각과 공항, 도착 시각과 공항, 항공사, 편명, 메모, 저장, 취소, 삭제)와 `Flights`(카드 목록과 추가 버튼)를 만든다. 시각은 분 단위 그대로 저장한다.
-- [ ] **Step 5:** `Trip.tsx`의 탭을 타임테이블, 항공으로 늘린다. 타임테이블에서 항공편 블록을 누르면 `FlightDialog`가 뜬다.
-- [ ] **Step 6:** 검사와 화면 확인(10:20~13:10 항공편이 그 위치에 그려지고 끌 수 없음). 커밋 `feat: 항공 탭 추가`
+- [x] **Step 1:** `Block`에 선택 필드 `kind`, `direction`, `from`, `to`, `airline`, `flightNo`, `sticker`, `images`를 더한다. `blockToEvent`가 항공편을 옮기거나 늘릴 수 없는 이벤트로 바꾸는 테스트를 먼저 쓴다. 도착 시각이 출발 시각보다 이르면 다음 날로 보는 `flightEnd(date, depart, arrive)` 테스트도 쓴다.
+- [x] **Step 2:** 구현한다. 항공편 블록의 색은 고정(`cyan`)이다.
+- [x] **Step 3:** `copy.ts`에 확정 문구(항공, 메모, 가는편, 오는편, 항공편 추가, 날짜, 출발, 도착, 공항, 항공사, 편명, 스티커, 스티커 없음)를 넣는다.
+- [x] **Step 4:** `FlightDialog`(구분, 날짜, 출발 시각과 공항, 도착 시각과 공항, 항공사, 편명, 메모, 저장, 취소, 삭제)와 `Flights`(카드 목록과 추가 버튼)를 만든다. 시각은 분 단위 그대로 저장한다.
+- [x] **Step 5:** `Trip.tsx`의 탭을 타임테이블, 항공으로 늘린다. 타임테이블에서 항공편 블록을 누르면 `FlightDialog`가 뜬다.
+- [x] **Step 6:** 검사와 화면 확인(10:20~13:10 항공편이 그 위치에 그려지고 끌 수 없음). 커밋 `feat: 항공 탭 추가`
 
 ### Task 3: 스티커
 

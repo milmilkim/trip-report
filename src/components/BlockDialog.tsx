@@ -1,14 +1,11 @@
 import {useState} from 'react'
-import {BottomSheet} from '@astryxdesign/core/BottomSheet'
 import {Button} from '@astryxdesign/core/Button'
-import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog'
-import {Heading} from '@astryxdesign/core/Heading'
 import {HStack} from '@astryxdesign/core/HStack'
 import {TextArea} from '@astryxdesign/core/TextArea'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {BLOCK_COLORS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
-import {useIsWide} from '../lib/useIsWide'
+import {Modal} from './Modal'
 import './timetable.css'
 
 type Props = {
@@ -19,7 +16,6 @@ type Props = {
 }
 
 export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
-  const isWide = useIsWide()
   const [text, setText] = useState(block.text)
   const [memo, setMemo] = useState(block.memo)
   const [color, setColor] = useState(block.color)
@@ -70,21 +66,9 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
     </VStack>
   )
 
-  const onOpenChange = (isOpen: boolean) => !isOpen && onClose()
-
-  return isWide ? (
-    <Dialog isOpen onOpenChange={onOpenChange} purpose="form" width={420} padding={5}>
-      <VStack gap={4}>
-        <DialogHeader title={title} onOpenChange={onOpenChange} />
-        {body}
-      </VStack>
-    </Dialog>
-  ) : (
-    <BottomSheet isOpen onOpenChange={onOpenChange} purpose="form" label={title} height="hug" padding={4}>
-      <VStack gap={4}>
-        <Heading level={2}>{title}</Heading>
-        {body}
-      </VStack>
-    </BottomSheet>
+  return (
+    <Modal title={title} onClose={onClose}>
+      {body}
+    </Modal>
   )
 }

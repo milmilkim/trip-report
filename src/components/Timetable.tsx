@@ -21,6 +21,7 @@ import {
 import {addBlock, deleteBlock, subscribeBlocks, updateBlock, type Trip} from '../lib/trips'
 import {useIsWide} from '../lib/useIsWide'
 import {BlockDialog} from './BlockDialog'
+import {FlightDialog} from './FlightDialog'
 
 type Draft = Omit<Block, 'id'> & {id?: string}
 
@@ -98,7 +99,15 @@ export function Timetable({trip}: {trip: Trip}) {
           )
         }}
       />
-      {draft && (
+      {draft?.kind === 'flight' && draft.id && (
+        <FlightDialog
+          tripId={trip.id}
+          defaultDate={trip.startDate}
+          flight={{...draft, id: draft.id}}
+          onClose={() => setDraft(null)}
+        />
+      )}
+      {draft && draft.kind !== 'flight' && (
         <BlockDialog
           key={draft.id ?? draft.start}
           block={draft}
