@@ -20,11 +20,10 @@ service cloud.firestore {
       );
       allow delete: if false;
 
-      match /blocks/{bid} {
-        allow read, write: if isTripMember(tid);
-      }
-
-      match /notes/{nid} {
+      // 여정 바로 아래 하위 컬렉션(blocks, notes, polls, posts 등)은 전부 동행만 읽고 쓴다.
+      // 탭이 늘어도 규칙을 다시 배포하지 않으려는 것이다.
+      // {path=**} 를 쓰면 여정 문서 자체에도 걸려서 삭제 금지와 members 보호가 풀리므로 한 단계만 연다
+      match /{sub}/{docId} {
         allow read, write: if isTripMember(tid);
       }
     }

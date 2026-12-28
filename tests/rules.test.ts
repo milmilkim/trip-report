@@ -93,6 +93,22 @@ describe('trip_ 규칙', () => {
     await assertSucceeds(updateDoc(doc(alice, N1), {title: 'm'}))
     await assertSucceeds(deleteDoc(doc(alice, N1)))
   })
+  it('동행은 여정 아래 새 하위 컬렉션도 읽고 쓴다', async () => {
+    const alice = as('alice')
+    await assertSucceeds(setDoc(doc(alice, `${T1}/polls/p1`), {text: 'p'}))
+    await assertSucceeds(getDoc(doc(alice, `${T1}/polls/p1`)))
+    await assertSucceeds(deleteDoc(doc(alice, `${T1}/polls/p1`)))
+  })
+  it('동행이 아니면 새 하위 컬렉션을 읽지도 쓰지도 못한다', async () => {
+    await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), `${T1}/polls/p1`), {text: 'p'}))
+    const bob = as('bob')
+    await assertFails(getDoc(doc(bob, `${T1}/polls/p1`)))
+    await assertFails(setDoc(doc(bob, `${T1}/posts/x1`), {text: 'x'}))
+  })
+  it('하위 컬렉션 규칙이 여정 문서의 삭제 금지와 members 보호를 풀지 않는다', async () => {
+    await assertFails(deleteDoc(doc(as('alice'), T1)))
+    await assertFails(updateDoc(doc(as('alice'), T1), {members: ['bob@x.com']}))
+  })
   describe('초대 미리보기 (trip_previews)', () => {
     const P1 = 'trip_previews/t1'
     const preview = {title: 't', startDate: '2027-02-03', endDate: '2027-02-07', cover: '', memberCount: 1, people: []}
