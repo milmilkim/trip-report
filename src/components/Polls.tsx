@@ -15,19 +15,23 @@ import {addPoll, castVote, deletePoll, subscribePolls} from '../lib/pollStore'
 import type {Trip} from '../lib/trips'
 import {youtubeEmbed, youtubeId, youtubeThumb} from '../lib/youtube'
 import {Members} from './Members'
+import {Replies} from './Replies'
 import {ThumbDown, ThumbUp} from './ThumbIcons'
+import {useConfirmDelete, type ConfirmDelete} from './useConfirmDelete'
 import './polls.css'
 
 const ICONS = {up: ThumbUp, down: ThumbDown}
 
-function PollCard({trip, poll, uid}: {trip: Trip; poll: Poll; uid: string}) {
+type CardProps = {trip: Trip; poll: Poll; uid: string; confirmDelete: ConfirmDelete}
+
+function PollCard({trip, poll, uid, confirmDelete}: CardProps) {
   const [playing, setPlaying] = useState(false)
   const videoId = youtubeId(poll.youtube)
   const voters = tally(poll.votes)
   const mine = poll.votes?.[uid]
 
   const side = (vote: Vote) => (
-    <HStack gap={1.5} vAlign="center">
+    <HStack gap={1} vAlign="center">
       <ToggleButton
         label={copy.poll[vote]}
         size="sm"
@@ -66,22 +70,29 @@ function PollCard({trip, poll, uid}: {trip: Trip; poll: Poll; uid: string}) {
             </button>
           ))}
         <VStack gap={3} padding={4}>
-          <HStack gap={2} vAlign="start">
-            <div className="poll-text">
-              <Text weight="semibold">{poll.text}</Text>
+          <div className="poll-text">
+            <Text weight="semibold">{poll.text}</Text>
+          </div>
+          <HStack gap={2} vAlign="start" hAlign="between">
+            <div className="poll-votes">
+              {side('up')}
+              {side('down')}
             </div>
             <IconButton
               label={copy.block.remove}
               size="sm"
               variant="ghost"
               icon={<Icon icon="close" />}
-              onClick={() => deletePoll(trip.id, poll.id).catch(console.error)}
+              onClick={() => confirmDelete(() => deletePoll(trip.id, poll.id).catch(console.error))}
             />
           </HStack>
-          <HStack gap={4} vAlign="center" wrap="wrap">
-            {side('up')}
-            {side('down')}
-          </HStack>
+          <Replies
+            trip={trip}
+            target={{tripId: trip.id, sub: 'polls', id: poll.id}}
+            replies={poll.replies ?? []}
+            uid={uid}
+            confirmDelete={confirmDelete}
+          />
         </VStack>
       </Card>
     </div>
@@ -93,6 +104,7 @@ export function Polls({trip}: {trip: Trip}) {
   const [polls, setPolls] = useState<Poll[]>([])
   const [text, setText] = useState('')
   const [youtube, setYoutube] = useState('')
+  const {confirmDelete, confirmElement} = useConfirmDelete()
 
   useEffect(() => subscribePolls(trip.id, setPolls), [trip.id])
 
@@ -127,9 +139,10 @@ export function Polls({trip}: {trip: Trip}) {
       </HStack>
       <div className="polls">
         {polls.map(poll => (
-          <PollCard key={poll.id} trip={trip} poll={poll} uid={uid} />
+          <PollCard key={poll.id} trip={trip} poll={poll} uid={uid} confirmDelete={confirmDelete} />
         ))}
       </div>
+      {confirmElement}
     </VStack>
   )
 }

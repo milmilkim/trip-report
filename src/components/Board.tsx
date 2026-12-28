@@ -16,15 +16,18 @@ import {addPost, deletePost, subscribePosts} from '../lib/postStore'
 import {commitImages, type Trip} from '../lib/trips'
 import {ImagePicker} from './ImagePicker'
 import {ImageThumbs} from './ImageThumbs'
+import {Replies} from './Replies'
+import {useConfirmDelete} from './useConfirmDelete'
 import './timetable.css'
 
-// 여행 후기나 수다를 올리는 곳. 최신 글이 위에 오고 댓글은 없다
+// 여행 후기나 수다를 올리는 곳. 최신 글이 위에 온다
 export function Board({trip}: {trip: Trip}) {
   const {user} = useAuth()
   const [posts, setPosts] = useState<Post[]>([])
   const [text, setText] = useState('')
   const [images, setImages] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  const {confirmDelete, confirmElement} = useConfirmDelete()
 
   useEffect(() => subscribePosts(trip.id, setPosts), [trip.id])
 
@@ -69,7 +72,7 @@ export function Board({trip}: {trip: Trip}) {
                     size="sm"
                     variant="ghost"
                     icon={<Icon icon="close" />}
-                    onClick={() => deletePost(trip.id, item.id).catch(console.error)}
+                    onClick={() => confirmDelete(() => deletePost(trip.id, item.id).catch(console.error))}
                   />
                 )}
               </HStack>
@@ -79,10 +82,18 @@ export function Board({trip}: {trip: Trip}) {
                 </div>
               )}
               <ImageThumbs urls={item.images ?? []} />
+              <Replies
+                trip={trip}
+                target={{tripId: trip.id, sub: 'posts', id: item.id}}
+                replies={item.replies ?? []}
+                uid={uid}
+                confirmDelete={confirmDelete}
+              />
             </VStack>
           </Card>
         )
       })}
+      {confirmElement}
     </VStack>
   )
 }

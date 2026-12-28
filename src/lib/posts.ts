@@ -1,3 +1,4 @@
+import type {Reply} from './replyStore'
 import {formatStamp} from './time'
 
 type Stamp = {toMillis(): number}
@@ -6,6 +7,7 @@ export type Post = {
   id: string
   text: string
   images?: string[]
+  replies?: Reply[]
   createdBy: string
   createdAt?: Stamp | null
 }

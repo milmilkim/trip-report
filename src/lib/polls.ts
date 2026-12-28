@@ -1,3 +1,5 @@
+import type {Reply} from './replyStore'
+
 export type Vote = 'up' | 'down'
 
 type Stamp = {toMillis(): number}
@@ -9,6 +11,7 @@ export type Poll = {
   youtube: string
   // 키는 uid. 한 사람이 안건마다 한 표
   votes?: Record<string, Vote>
+  replies?: Reply[]
   createdBy: string
   createdAt?: Stamp | null
 }

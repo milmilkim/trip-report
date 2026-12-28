@@ -34,6 +34,9 @@ export const copy = {
   image: { label: '이미지', add: '이미지 추가' },
   // 자유게시판 문구는 사용자 확정 전인 초안이다. 확정되면 Trip.tsx에 탭을 연다
   board: { tab: '자유게시판', post: '올리기', empty: '아직 글이 없습니다' },
+  // 삭제 확인 창과 답글 문구는 사용자 확정 전인 초안이다
+  confirm: { title: '삭제하시겠습니까?', body: '삭제하면 되돌릴 수 없습니다' },
+  reply: { text: '답글', add: '추가' },
   poll: { text: '안건', youtube: '유튜브 주소', add: '추가', up: '찬성', down: '반대' },
   stay: { add: '숙소 추가', checkIn: '체크인', checkOut: '체크아웃' },
   sticker: { label: '스티커', none: '스티커 없음' },
