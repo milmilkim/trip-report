@@ -1,5 +1,6 @@
 import '@astryxdesign/core/reset.css'
 import '@astryxdesign/core/astryx.css'
+import '@astryxdesign/richtext/richtext.css'
 import './app.css'
 import {createRoot} from 'react-dom/client'
 import {InternationalizationProvider} from '@astryxdesign/core/i18n'

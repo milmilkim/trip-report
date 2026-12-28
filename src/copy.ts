@@ -26,6 +26,8 @@ export const copy = {
     airline: '항공사',
     flightNo: '편명',
   },
+  // 사용자 확정 전인 초안. 확정되면 Trip.tsx에 메모 탭을 연다
+  notes: { add: '메모 추가', title: '제목', untitled: '제목 없음', empty: '아직 메모가 없습니다' },
   sticker: { label: '스티커', none: '스티커 없음' },
   block: { text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
 } as const

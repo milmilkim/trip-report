@@ -8,6 +8,8 @@ const trip = {title: 't', startDate: '2027-02-03', endDate: '2027-02-07', slotMi
 const block = {start: '2027-02-03T09:00', end: '2027-02-03T10:00', text: 'b', memo: '', color: ''}
 const T1 = 'trip_trips/t1'
 const B1 = `${T1}/blocks/b1`
+const N1 = `${T1}/notes/n1`
+const note = {title: 'n', content: '', updatedAt: 0}
 
 const as = (name: string, verified = true) =>
   env.authenticatedContext(name, {email: `${name}@x.com`, email_verified: verified}).firestore()
@@ -25,6 +27,7 @@ beforeEach(async () => {
   await env.withSecurityRulesDisabled(async c => {
     await setDoc(doc(c.firestore(), T1), trip)
     await setDoc(doc(c.firestore(), B1), block)
+    await setDoc(doc(c.firestore(), N1), note)
   })
 })
 
@@ -77,5 +80,17 @@ describe('trip_ 규칙', () => {
   it('내 여정 목록 조회', async () => {
     const alice = as('alice')
     await assertSucceeds(getDocs(query(collection(alice, 'trip_trips'), where('members', 'array-contains', 'alice@x.com'))))
+  })
+  it('동행이 아니면 메모를 읽지도 쓰지도 못한다', async () => {
+    const bob = as('bob')
+    await assertFails(getDoc(doc(bob, N1)))
+    await assertFails(setDoc(doc(bob, `${T1}/notes/n2`), note))
+  })
+  it('동행은 메모를 읽고 만들고 고치고 지운다', async () => {
+    const alice = as('alice')
+    await assertSucceeds(getDoc(doc(alice, N1)))
+    await assertSucceeds(setDoc(doc(alice, `${T1}/notes/n2`), note))
+    await assertSucceeds(updateDoc(doc(alice, N1), {title: 'm'}))
+    await assertSucceeds(deleteDoc(doc(alice, N1)))
   })
 })

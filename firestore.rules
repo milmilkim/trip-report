@@ -23,6 +23,10 @@ service cloud.firestore {
       match /blocks/{bid} {
         allow read, write: if isTripMember(tid);
       }
+
+      match /notes/{nid} {
+        allow read, write: if isTripMember(tid);
+      }
     }
   }
 }

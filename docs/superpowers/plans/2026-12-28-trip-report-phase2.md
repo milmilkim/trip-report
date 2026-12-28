@@ -44,9 +44,9 @@
 
 **Files:** `firestore.rules`, `tests/rules.test.ts`, `src/lib/trips.ts`, `src/components/Notes.tsx`, `src/pages/Trip.tsx`, `package.json`
 
-- [ ] **Step 1:** `notes` 하위 컬렉션 규칙 테스트(동행만 읽고 씀, 동행이 아니면 거부)를 먼저 쓰고 실패를 확인한다.
-- [ ] **Step 2:** `firestore.rules`에 `match /notes/{nid}` 를 더한다. 규칙 테스트 통과.
-- [ ] **Step 3:** `@astryxdesign/richtext`를 설치하고 `trips.ts`에 메모 구독, 추가, 수정, 삭제를 더한다.
+- [x] **Step 1:** `notes` 하위 컬렉션 규칙 테스트(동행만 읽고 씀, 동행이 아니면 거부)를 먼저 쓰고 실패를 확인한다.
+- [x] **Step 2:** `firestore.rules`에 `match /notes/{nid}` 를 더한다. 규칙 테스트 통과.
+- [x] **Step 3:** `@astryxdesign/richtext`를 설치하고 `trips.ts`에 메모 구독, 추가, 수정, 삭제를 더한다.
 - [ ] **Step 4:** `Notes`(문서 목록, 이름, 에디터, 입력이 멈추면 저장)를 만들고 메모 탭에 넣는다. 새로 필요한 문구는 확정분만 쓴다.
 - [ ] **Step 5:** 검사와 화면 확인(쓴 내용이 새로고침 뒤에도 남음). 커밋 `feat: 메모 탭 추가`
 

@@ -12,9 +12,12 @@ import {
   updateDoc,
   where,
   type FirestoreError,
+  type Timestamp,
 } from 'firebase/firestore'
 import {db, TRIPS} from './firebase'
 import type {Block} from './time'
+
+export type Note = {id: string; title: string; content: string; createdAt?: Timestamp | null}
 
 export type Trip = {
   id: string
@@ -28,6 +31,7 @@ export type Trip = {
 
 const tripRef = (tripId: string) => doc(db, TRIPS, tripId)
 const blocksRef = (tripId: string) => collection(db, TRIPS, tripId, 'blocks')
+const notesRef = (tripId: string) => collection(db, TRIPS, tripId, 'notes')
 
 // 다른 동행이 먼저 지운 블록을 고치려 할 때는 조용히 넘어간다
 function ignoreMissing(err: unknown) {
@@ -108,4 +112,30 @@ export function updateBlock(tripId: string, blockId: string, patch: Partial<Omit
 
 export function deleteBlock(tripId: string, blockId: string): Promise<void> {
   return deleteDoc(doc(blocksRef(tripId), blockId)).catch(ignoreMissing)
+}
+
+export function subscribeNotes(tripId: string, cb: (notes: Note[]) => void): () => void {
+  // 아직 서버에 닿지 않은 새 메모는 createdAt이 비어 있으므로 맨 뒤에 둔다
+  const order = (note: Note) => note.createdAt?.toMillis() ?? Infinity
+  return onSnapshot(
+    notesRef(tripId),
+    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Note).sort((a, b) => order(a) - order(b))),
+    console.error,
+  )
+}
+
+export function addNote(tripId: string): string {
+  const ref = doc(notesRef(tripId))
+  setDoc(ref, {title: '', content: '', createdAt: serverTimestamp(), updatedAt: serverTimestamp()}).catch(
+    console.error,
+  )
+  return ref.id
+}
+
+export function updateNote(tripId: string, noteId: string, patch: {title?: string; content?: string}): Promise<void> {
+  return updateDoc(doc(notesRef(tripId), noteId), {...patch, updatedAt: serverTimestamp()}).catch(ignoreMissing)
+}
+
+export function deleteNote(tripId: string, noteId: string): Promise<void> {
+  return deleteDoc(doc(notesRef(tripId), noteId)).catch(ignoreMissing)
 }
