@@ -57,3 +57,10 @@ export function validRangeEnd(endDate: string, slotMaxTime: string): string {
   const overflow = Math.max(slotMinutes(slotMaxTime) - 24 * 60, 0)
   return new Date(utcDay(endDate) + DAY_MS + overflow * 60_000).toISOString().slice(0, 16)
 }
+
+// 표시 시작 시각을 하루의 경계로 본다. 자정 넘은 새벽 칸은 전날 열에 그려지기 때문이다
+export function sameColumn(start: string, end: string, slotMinTime: string): boolean {
+  const column = (time: string, shift = 0) =>
+    Math.floor((Date.parse(`${time}:00Z`) / 60_000 - slotMinutes(slotMinTime) - shift) / (24 * 60))
+  return column(start) === column(end, 1)
+}

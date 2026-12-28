@@ -13,6 +13,7 @@ import {
   dayCount,
   formatDay,
   formatTime,
+  sameColumn,
   toLocalString,
   validRangeEnd,
   type Block,
@@ -35,6 +36,10 @@ export function Timetable({trip}: {trip: Trip}) {
 
   const events = useMemo(() => blocks.map(blockToEvent), [blocks])
   const days = isWide ? dayCount(trip.startDate, trip.endDate) : 1
+
+  // 여러 날짜에 걸친 블록은 만들지 않는다 (스펙)
+  const inColumn = (span: {start: Date; end: Date}) =>
+    sameColumn(toLocalString(span.start), toLocalString(span.end), trip.slotMinTime)
 
   function save(patch: Pick<Block, 'text' | 'memo' | 'color'>) {
     if (!draft) return
@@ -71,6 +76,8 @@ export function Timetable({trip}: {trip: Trip}) {
         selectMirror
         eventResizableFromStart
         selectMinDistance={12}
+        selectAllow={inColumn}
+        eventAllow={inColumn}
         slotHeaderFormat={info => timeOf(info.date.marker)}
         eventTimeFormat={info => (info.end ? `${timeOf(info.start.marker)} ~ ${timeOf(info.end.marker)}` : timeOf(info.start.marker))}
         dayHeaderFormat={info => formatDay(toLocalString(info.date.marker).slice(0, 10))}

@@ -17,9 +17,9 @@
 
 **Files:** `src/lib/time.ts`, `src/lib/time.test.ts`, `src/components/Timetable.tsx`
 
-- [ ] **Step 1:** `sameColumn(start, end, slotMinTime)` 의 실패하는 테스트를 쓴다. 같은 열이면 true, 날짜 열을 넘으면 false, 표시 시간이 자정을 넘는 경우 23:00~다음 날 01:00은 true.
-- [ ] **Step 2:** 구현하고 `Timetable`의 `selectAllow`와 `eventAllow`에 연결한다.
-- [ ] **Step 3:** `npm test`, `npm run build`. 커밋 `fix: 블록이 하루 안에서만 만들어지게 제한`
+- [x] **Step 1:** `sameColumn(start, end, slotMinTime)` 의 실패하는 테스트를 쓴다. 같은 열이면 true, 날짜 열을 넘으면 false, 표시 시간이 자정을 넘는 경우 23:00~다음 날 01:00은 true.
+- [x] **Step 2:** 구현하고 `Timetable`의 `selectAllow`와 `eventAllow`에 연결한다.
+- [x] **Step 3:** `npm test`, `npm run build`. 커밋 `fix: 블록이 하루 안에서만 만들어지게 제한`
 
 ### Task 2: 항공 탭
 

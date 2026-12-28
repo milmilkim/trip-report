@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {blockToEvent, dayCount, formatDay, formatTime, isValidSlotRange, toLocalString, validRangeEnd} from './time'
+import {blockToEvent, dayCount, formatDay, formatTime, isValidSlotRange, sameColumn, toLocalString, validRangeEnd} from './time'
 
 describe('dayCount', () => {
   it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
@@ -59,4 +59,12 @@ describe('validRangeEnd', () => {
   })
   it('자정을 넘기면 마지막 날의 새벽 칸까지 포함한다', () =>
     expect(validRangeEnd('2027-02-07', '26:30')).toBe('2027-02-08T02:30'))
+})
+describe('sameColumn', () => {
+  it('같은 날 안이면 true', () => expect(sameColumn('2027-02-03T09:00', '2027-02-03T10:30', '07:00')).toBe(true))
+  it('날짜 열을 넘으면 false', () => expect(sameColumn('2027-02-03T20:00', '2027-02-04T09:00', '07:00')).toBe(false))
+  it('자정을 넘는 표시 시간의 새벽 칸은 전날 열이다', () =>
+    expect(sameColumn('2027-02-03T23:00', '2027-02-04T01:00', '07:00')).toBe(true))
+  it('끝이 다음 날 표시 시작 시각과 같으면 같은 열', () =>
+    expect(sameColumn('2027-02-03T22:00', '2027-02-04T07:00', '07:00')).toBe(true))
 })
