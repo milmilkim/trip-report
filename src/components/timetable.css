@@ -170,3 +170,15 @@
   outline: 2px solid var(--color-text-primary);
   outline-offset: 1px;
 }
+
+.note-card-image {
+  display: block;
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-container) var(--radius-container) 0 0;
+}
+
+.note-card-text {
+  white-space: pre-line;
+}

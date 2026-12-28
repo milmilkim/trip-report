@@ -2,31 +2,48 @@ import {useCallback, useEffect, useRef, useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
 import {Card} from '@astryxdesign/core/Card'
 import {Center} from '@astryxdesign/core/Center'
+import {ClickableCard} from '@astryxdesign/core/ClickableCard'
 import {EmptyState} from '@astryxdesign/core/EmptyState'
+import {Grid} from '@astryxdesign/core/Grid'
+import {Heading} from '@astryxdesign/core/Heading'
 import {HStack} from '@astryxdesign/core/HStack'
-import {Tab, TabList} from '@astryxdesign/core/TabList'
+import {Icon} from '@astryxdesign/core/Icon'
+import {IconButton} from '@astryxdesign/core/IconButton'
+import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
 import {RichTextEditor, RichTextEditorToolbar, type RichTextEditorRef} from '@astryxdesign/richtext'
 import {copy} from '../copy'
-import {canUpload, type UploadedImage} from '../lib/upload'
+import {notePreview} from '../lib/notePreview'
+import {
+  addNote,
+  deleteNote,
+  recordImage,
+  subscribeNotes,
+  updateNote,
+  type Note,
+  type Trip,
+} from '../lib/trips'
+import {canUpload, uploadImage, type UploadedImage} from '../lib/upload'
 import {ImageShelf} from './ImageShelf'
-import {ImageNode, ImagePastePlugin, removeImageNodes} from './noteImage'
-import {addNote, deleteNote, recordImage, subscribeNotes, updateNote, type Note, type Trip} from '../lib/trips'
+import {ImageNode, ImagePastePlugin, insertImage, removeImageNodes} from './noteImage'
 
 const SAVE_DELAY_MS = 800
 
-function NoteEditor({trip, note}: {trip: Trip; note: Note}) {
+function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): void}) {
   const tripId = trip.id
+  const [title, setTitle] = useState(note.title)
+  const [uploading, setUploading] = useState(0)
   const editorRef = useRef<RichTextEditorRef>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const pending = useRef<{title?: string; content?: string} | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+
   const onUploaded = useCallback(
     (image: UploadedImage) => void recordImage(tripId, image).catch(console.error),
     [tripId],
   )
-  const [title, setTitle] = useState(note.title)
-  const pending = useRef<{title?: string; content?: string} | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   function flush() {
     clearTimeout(timer.current)
@@ -41,75 +58,132 @@ function NoteEditor({trip, note}: {trip: Trip; note: Note}) {
     timer.current = setTimeout(flush, SAVE_DELAY_MS)
   }
 
-  // 다른 메모로 넘어가거나 탭을 떠날 때 아직 저장하지 않은 입력을 마저 쓴다
+  // 목록으로 돌아가거나 탭을 떠날 때 아직 저장하지 않은 입력을 마저 쓴다
   const flushRef = useRef(flush)
   useEffect(() => {
     flushRef.current = flush
   })
   useEffect(() => () => flushRef.current(), [])
 
+  function attach(files: Iterable<File>) {
+    for (const file of files) {
+      if (!file.type.startsWith('image/')) continue
+      setUploading(count => count + 1)
+      uploadImage(file)
+        .then(image => {
+          onUploaded(image)
+          const editor = editorRef.current?.getEditor()
+          if (editor) insertImage(editor, image.url)
+        })
+        .catch(console.error)
+        .finally(() => setUploading(count => count - 1))
+    }
+  }
+
   return (
-    <Card padding={4}>
-      <VStack gap={3}>
-        <TextInput
-          label={copy.notes.title}
-          value={title}
-          onChange={value => {
-            setTitle(value)
-            schedule({title: value})
+    <VStack gap={3}>
+      <HStack hAlign="between" vAlign="center">
+        <IconButton label={copy.trip.tabNotes} variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
+        <Button
+          variant="destructive"
+          label={copy.block.remove}
+          onClick={() => {
+            pending.current = null
+            deleteNote(tripId, note.id).catch(console.error)
+            onBack()
           }}
-          width="100%"
         />
-        <RichTextEditor
-          ref={editorRef}
-          label={copy.trip.tabNotes}
-          isLabelHidden
-          defaultValue={note.content || undefined}
-          toolbar={<RichTextEditorToolbar />}
-          nodes={[ImageNode]}
-          plugins={{image: <ImagePastePlugin onUploaded={onUploaded} />}}
-          minHeight={320}
-          width="100%"
-          onChange={state => schedule({content: JSON.stringify(state.toJSON())})}
-        />
-        {canUpload() && (
-          <VStack gap={1}>
-            <Text type="label">{copy.image.label}</Text>
-            <ImageShelf
-              trip={trip}
-              onDeleted={image => {
-                const editor = editorRef.current?.getEditor()
-                if (editor) removeImageNodes(editor, image.url)
-              }}
-            />
-          </VStack>
-        )}
-        <HStack>
-          <Button
-            variant="destructive"
-            label={copy.block.remove}
-            onClick={() => {
-              pending.current = null
-              deleteNote(tripId, note.id).catch(console.error)
+      </HStack>
+      <Card padding={4}>
+        <VStack gap={3}>
+          <TextInput
+            label={copy.notes.title}
+            value={title}
+            onChange={value => {
+              setTitle(value)
+              schedule({title: value})
             }}
+            width="100%"
           />
-        </HStack>
+          <RichTextEditor
+            ref={editorRef}
+            label={copy.trip.tabNotes}
+            isLabelHidden
+            defaultValue={note.content || undefined}
+            toolbar={<RichTextEditorToolbar />}
+            nodes={[ImageNode]}
+            plugins={{image: <ImagePastePlugin onUploaded={onUploaded} />}}
+            minHeight={320}
+            width="100%"
+            onChange={state => schedule({content: JSON.stringify(state.toJSON())})}
+          />
+          {canUpload() && (
+            <VStack gap={1}>
+              <Text type="label">{copy.image.label}</Text>
+              <HStack gap={2} vAlign="center" wrap="wrap">
+                <ImageShelf
+                  trip={trip}
+                  onDeleted={image => {
+                    const editor = editorRef.current?.getEditor()
+                    if (editor) removeImageNodes(editor, image.url)
+                  }}
+                />
+                {uploading > 0 && <Spinner />}
+                <Button label={copy.image.add} size="sm" onClick={() => fileInput.current?.click()} />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  hidden
+                  onChange={event => {
+                    attach(event.target.files ?? [])
+                    event.target.value = ''
+                  }}
+                />
+              </HStack>
+            </VStack>
+          )}
+        </VStack>
+      </Card>
+    </VStack>
+  )
+}
+
+function NoteCard({note, onOpen}: {note: Note; onOpen(): void}) {
+  const {text, image} = notePreview(note.content)
+  const title = note.title || copy.notes.untitled
+
+  return (
+    <ClickableCard label={title} onClick={onOpen} padding={0}>
+      {image && <img className="note-card-image" src={image} alt="" />}
+      <VStack gap={1} padding={4}>
+        <Heading level={3} maxLines={1}>
+          {title}
+        </Heading>
+        <div className="note-card-text">
+          <Text color="secondary" maxLines={4}>
+            {text}
+          </Text>
+        </div>
       </VStack>
-    </Card>
+    </ClickableCard>
   )
 }
 
 export function Notes({trip}: {trip: Trip}) {
   const [notes, setNotes] = useState<Note[] | null>(null)
-  const [selectedId, setSelectedId] = useState('')
+  const [openId, setOpenId] = useState<string | null>(null)
 
   useEffect(() => subscribeNotes(trip.id, setNotes), [trip.id])
 
   if (notes === null) return null
-  const selected = notes.find(note => note.id === selectedId) ?? notes[0]
-  const addButton = <Button label={copy.notes.add} onClick={() => setSelectedId(addNote(trip.id))} />
+  const open = notes.find(note => note.id === openId)
+  if (open) return <NoteEditor key={open.id} trip={trip} note={open} onBack={() => setOpenId(null)} />
 
-  if (!selected) {
+  const addButton = <Button variant="primary" label={copy.notes.add} onClick={() => setOpenId(addNote(trip.id))} />
+
+  if (notes.length === 0) {
     return (
       <Center minHeight={240}>
         <EmptyState title={copy.notes.empty} actions={addButton} />
@@ -119,15 +193,12 @@ export function Notes({trip}: {trip: Trip}) {
 
   return (
     <VStack gap={3}>
-      <HStack gap={2} vAlign="center" hAlign="between">
-        <TabList value={selected.id} onChange={setSelectedId} size="sm">
-          {notes.map(note => (
-            <Tab key={note.id} value={note.id} label={note.title || copy.notes.untitled} />
-          ))}
-        </TabList>
-        {addButton}
-      </HStack>
-      <NoteEditor key={selected.id} trip={trip} note={selected} />
+      <HStack hAlign="end">{addButton}</HStack>
+      <Grid columns={{minWidth: 240}} gap={3}>
+        {notes.map(note => (
+          <NoteCard key={note.id} note={note} onOpen={() => setOpenId(note.id)} />
+        ))}
+      </Grid>
     </VStack>
   )
 }

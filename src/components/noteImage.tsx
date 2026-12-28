@@ -1,6 +1,8 @@
 import {useEffect, type JSX} from 'react'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {
+  $getRoot,
+  $getSelection,
   $insertNodes,
   $nodesOfType,
   COMMAND_PRIORITY_HIGH,
@@ -89,5 +91,15 @@ export function ImagePastePlugin({onUploaded}: {onUploaded(image: UploadedImage)
 export function removeImageNodes(editor: LexicalEditor, src: string) {
   editor.update(() => {
     for (const node of $nodesOfType(ImageNode)) if (node.__src === src) node.remove()
+  })
+}
+
+// 파일 선택으로 올린 이미지를 넣는다. 커서가 본문에 없으면 맨 끝에 붙인다
+// oxlint-disable-next-line react/only-export-components
+export function insertImage(editor: LexicalEditor, src: string) {
+  editor.update(() => {
+    const node = new ImageNode(src)
+    if ($getSelection()) $insertNodes([node])
+    else $getRoot().append(node)
   })
 }
