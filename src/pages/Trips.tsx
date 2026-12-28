@@ -4,7 +4,6 @@ import {Button} from '@astryxdesign/core/Button'
 import {Calendar, type DateRange} from '@astryxdesign/core/Calendar'
 import {Center} from '@astryxdesign/core/Center'
 import {ClickableCard} from '@astryxdesign/core/ClickableCard'
-import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog'
 import {EmptyState} from '@astryxdesign/core/EmptyState'
 import {Field} from '@astryxdesign/core/Field'
 import {Grid} from '@astryxdesign/core/Grid'
@@ -13,6 +12,7 @@ import {HStack} from '@astryxdesign/core/HStack'
 import {Spinner} from '@astryxdesign/core/Spinner'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Modal} from '../components/Modal'
 import {TripCover} from '../components/TripCover'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
@@ -47,9 +47,8 @@ function CreateTripDialog({onClose}: {onClose(): void}) {
   }
 
   return (
-    <Dialog isOpen onOpenChange={open => !open && onClose()} purpose="form" width={380} padding={5}>
+    <Modal title={copy.trips.create} onClose={onClose}>
       <VStack gap={4}>
-        <DialogHeader title={copy.trips.create} onOpenChange={onClose} />
         <TextInput label={copy.fields.title} value={title} onChange={setTitle} hasAutoFocus width="100%" />
         <Field label={copy.fields.period} inputID="trip-period" isGroupLabel>
           <Calendar mode="range" value={range} onChange={setRange} />
@@ -59,7 +58,7 @@ function CreateTripDialog({onClose}: {onClose(): void}) {
           <Button variant="primary" label={copy.block.save} isDisabled={!canSave} clickAction={save} />
         </HStack>
       </VStack>
-    </Dialog>
+    </Modal>
   )
 }
 

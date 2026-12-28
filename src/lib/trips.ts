@@ -20,7 +20,7 @@ import {db, TRIPS} from './firebase'
 import type {Preview} from './preview'
 import type {Block} from './time'
 
-export type Note = {id: string; title: string; content: string; createdAt?: Timestamp | null}
+export type Note = {id: string; title: string; content: string; place?: string; createdAt?: Timestamp | null}
 
 export type Trip = {
   id: string
@@ -143,7 +143,7 @@ export function addNote(tripId: string): string {
   return ref.id
 }
 
-export function updateNote(tripId: string, noteId: string, patch: {title?: string; content?: string}): Promise<void> {
+export function updateNote(tripId: string, noteId: string, patch: {title?: string; content?: string; place?: string}): Promise<void> {
   return updateDoc(doc(notesRef(tripId), noteId), {...patch, updatedAt: serverTimestamp()}).catch(ignoreMissing)
 }
 
