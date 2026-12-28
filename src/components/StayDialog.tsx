@@ -60,7 +60,7 @@ export function StayDialog({trip, stay, onClose}: Props) {
     <Modal title={stay ? stay.text : copy.stay.add} onClose={onClose}>
       <VStack gap={4}>
         <TextInput label={copy.fields.title} value={name} onChange={setName} width="100%" />
-        <Grid columns={2} gap={2}>
+        <Grid columns={2} gap={2} align="end">
           <DateInput
             label={copy.stay.checkIn}
             value={inDate as ISODateString}
@@ -77,7 +77,7 @@ export function StayDialog({trip, stay, onClose}: Props) {
             width="100%"
           />
         </Grid>
-        <Grid columns={2} gap={2}>
+        <Grid columns={2} gap={2} align="end">
           <DateInput
             label={copy.stay.checkOut}
             value={outDate as ISODateString}
