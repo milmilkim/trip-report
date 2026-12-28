@@ -5,6 +5,7 @@ import {Card} from '@astryxdesign/core/Card'
 import {Center} from '@astryxdesign/core/Center'
 import {Heading} from '@astryxdesign/core/Heading'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Footer} from '../components/Layout'
 import {TripCover} from '../components/TripCover'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
@@ -25,7 +26,8 @@ export function Login() {
   if (user) return <Navigate to={from} replace />
 
   return (
-    <Center minHeight="100dvh" padding={4}>
+    <VStack minHeight="100dvh">
+    <Center padding={4} style={{flexGrow: 1}}>
       <Card padding={8}>
       <VStack gap={6} hAlign="center">
         <Heading level={1}>{copy.appName}</Heading>
@@ -45,5 +47,7 @@ export function Login() {
       </VStack>
       </Card>
     </Center>
+    <Footer />
+    </VStack>
   )
 }

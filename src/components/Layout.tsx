@@ -3,6 +3,7 @@ import {useLocation} from 'react-router-dom'
 import {Avatar} from '@astryxdesign/core/Avatar'
 import {Banner} from '@astryxdesign/core/Banner'
 import {DropdownMenu} from '@astryxdesign/core/DropdownMenu'
+import {Text} from '@astryxdesign/core/Text'
 import {TopNav, TopNavHeading, TopNavItem} from '@astryxdesign/core/TopNav'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
@@ -15,6 +16,17 @@ function subscribeOnline(notify: () => void) {
     window.removeEventListener('online', notify)
     window.removeEventListener('offline', notify)
   }
+}
+
+// 내용이 짧은 화면에서도 맨 아래에 붙도록 남는 높이를 위쪽 여백으로 가져간다. 부모는 화면 높이를 채우는 세로 스택이어야 한다
+export function Footer() {
+  return (
+    <VStack as="footer" hAlign="center" padding={5} style={{marginBlockStart: 'auto'}}>
+      <Text size="sm" color="secondary">
+        {copy.footer}
+      </Text>
+    </VStack>
+  )
 }
 
 export function Layout({children}: {children: ReactNode}) {
@@ -45,6 +57,7 @@ export function Layout({children}: {children: ReactNode}) {
       />
       {!isOnline && <Banner status="warning" title={copy.offline} container="section" />}
       {children}
+      <Footer />
     </VStack>
   )
 }
