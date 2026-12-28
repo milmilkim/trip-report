@@ -14,6 +14,7 @@ import {
   updateDoc,
   where,
   type FirestoreError,
+  type QuerySnapshot,
   type Timestamp,
 } from 'firebase/firestore'
 import {db, TRIPS} from './firebase'
@@ -41,7 +42,11 @@ export type Trip = {
   cover?: string
   // 동행이 여정을 열 때 자기 Google 계정 이름과 사진을 적어 둔다. 키는 uid
   profiles?: Record<string, Profile>
+  // 동행마다 본인 드라이브에 만든 백업 시트. 키는 uid
+  sheets?: Record<string, BackupSheet>
 }
+
+export type BackupSheet = {id: string; at: string}
 
 export type Profile = {email: string; name: string; photo: string}
 
@@ -112,12 +117,14 @@ export function subscribeTrip(tripId: string, cb: (trip: Trip | null) => void, o
   )
 }
 
+const toBlocks = (snap: QuerySnapshot) => snap.docs.map(d => ({id: d.id, ...d.data()}) as Block)
+
 export function subscribeBlocks(tripId: string, cb: (blocks: Block[]) => void): () => void {
-  return onSnapshot(
-    blocksRef(tripId),
-    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Block)),
-    console.error,
-  )
+  return onSnapshot(blocksRef(tripId), snap => cb(toBlocks(snap)), console.error)
+}
+
+export async function fetchBlocks(tripId: string): Promise<Block[]> {
+  return toBlocks(await getDocs(blocksRef(tripId)))
 }
 
 export async function addBlock(tripId: string, block: Omit<Block, 'id'>): Promise<void> {
@@ -132,14 +139,18 @@ export function deleteBlock(tripId: string, blockId: string): Promise<void> {
   return deleteDoc(doc(blocksRef(tripId), blockId)).catch(ignoreMissing)
 }
 
-export function subscribeNotes(tripId: string, cb: (notes: Note[]) => void): () => void {
+function toNotes(snap: QuerySnapshot): Note[] {
   // 아직 서버에 닿지 않은 새 메모는 createdAt이 비어 있으므로 맨 뒤에 둔다
   const order = (note: Note) => note.createdAt?.toMillis() ?? Infinity
-  return onSnapshot(
-    notesRef(tripId),
-    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Note).sort((a, b) => order(a) - order(b))),
-    console.error,
-  )
+  return snap.docs.map(d => ({id: d.id, ...d.data()}) as Note).sort((a, b) => order(a) - order(b))
+}
+
+export function subscribeNotes(tripId: string, cb: (notes: Note[]) => void): () => void {
+  return onSnapshot(notesRef(tripId), snap => cb(toNotes(snap)), console.error)
+}
+
+export async function fetchNotes(tripId: string): Promise<Note[]> {
+  return toNotes(await getDocs(notesRef(tripId)))
 }
 
 export function addNote(tripId: string): string {
@@ -176,6 +187,10 @@ export async function deleteImage(tripId: string, image: TripImage): Promise<voi
 
 export function saveProfile(tripId: string, uid: string, profile: Profile): Promise<void> {
   return updateDoc(tripRef(tripId), {[`profiles.${uid}`]: profile})
+}
+
+export function saveSheet(tripId: string, uid: string, sheet: BackupSheet): Promise<void> {
+  return updateDoc(tripRef(tripId), {[`sheets.${uid}`]: sheet})
 }
 
 const previewRef = (tripId: string) => doc(db, 'trip_previews', tripId)

@@ -14,6 +14,7 @@ import {VStack} from '@astryxdesign/core/VStack'
 import {Flights} from '../components/Flights'
 import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
+import {SheetMenu} from '../components/SheetMenu'
 import {Stays} from '../components/Stays'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
@@ -71,7 +72,8 @@ export function Trip() {
               <Members preview={previewOf(trip)} />
             </HStack>
           </VStack>
-          <HStack gap={2}>
+          <HStack gap={2} wrap="wrap">
+            <SheetMenu trip={trip} />
             <CopyLinkButton />
             <Button label={copy.trip.settings} href={`/t/${trip.id}/settings`} />
           </HStack>

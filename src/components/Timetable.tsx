@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
+import {Lightbox} from '@astryxdesign/core/Lightbox'
 import FullCalendar from '@fullcalendar/react'
 import interactionPlugin from '@fullcalendar/react/interaction'
 import koLocale from '@fullcalendar/react/locales/ko'
@@ -44,6 +45,7 @@ export function Timetable({trip}: {trip: Trip}) {
   const isWide = useIsWide()
   const [blocks, setBlocks] = useState<Block[]>([])
   const [draft, setDraft] = useState<Draft | null>(null)
+  const [zoomed, setZoomed] = useState<string[] | null>(null)
   // 폰에서는 하루씩 보이므로 지금 보고 있는 날짜에 일정을 추가한다
   const [visibleDate, setVisibleDate] = useState(trip.startDate)
 
@@ -131,7 +133,13 @@ export function Timetable({trip}: {trip: Trip}) {
           setDraft({start: toLocalString(info.start), end: toLocalString(info.end), text: '', memo: '', color: ''})
         }}
         // 숙박 표시의 id는 '블록 id:in' 또는 ':out' 이다
-        eventClick={info => setDraft(blocks.find(block => block.id === info.event.id.split(':')[0]) ?? null)}
+        eventClick={info => {
+          const block = blocks.find(candidate => candidate.id === info.event.id.split(':')[0])
+          // 썸네일을 누른 것이면 상세 창을 건너뛰고 이미지를 바로 크게 연다
+          const onThumb = (info.jsEvent.target as HTMLElement).closest('.tt-thumb')
+          if (onThumb && block?.images?.length) setZoomed(block.images)
+          else setDraft(block ?? null)
+        }}
         eventChange={({event}) => {
           if (!event.start || !event.end) return
           updateBlock(trip.id, event.id, {start: toLocalString(event.start), end: toLocalString(event.end)}).catch(
@@ -139,6 +147,14 @@ export function Timetable({trip}: {trip: Trip}) {
           )
         }}
       />
+      {zoomed && (
+        <Lightbox
+          isOpen
+          onOpenChange={isOpen => !isOpen && setZoomed(null)}
+          media={zoomed.map(src => ({src, alt: ''}))}
+          hasZoom
+        />
+      )}
       {draft?.kind === 'flight' && draft.id && (
         <FlightDialog
           trip={trip}
