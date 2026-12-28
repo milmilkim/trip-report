@@ -2,7 +2,7 @@ export const copy = {
   appName: '출장보고서',
   nav: { trips: '여정 목록', signOut: '로그아웃' },
   offline: '오프라인 상태입니다',
-  footer: '릴리스의 신도들',
+  footer: '팀 릴리스',
   login: { google: 'Google로 로그인' },
   trips: { empty: '아직 여정이 없습니다', create: '새 여정' },
   trip: {
