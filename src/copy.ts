@@ -44,5 +44,7 @@ export const copy = {
     color: '색',
   },
   poll: { text: '안건', youtube: '유튜브 주소', add: '추가', up: '찬성', down: '반대' },
+  // 초안. 사용자 확정 전이라 자유게시판 탭은 아직 여정 화면에 연결하지 않았다
+  board: { tab: '자유게시판', text: '내용', post: '올리기', empty: '아직 글이 없습니다' },
   block: { add: '일정 추가', start: '시작', end: '끝', text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
 } as const
