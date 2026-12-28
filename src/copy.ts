@@ -12,6 +12,7 @@ export const copy = {
     tabFlights: '항공',
     tabNotes: '메모',
     tabStays: '숙박',
+    tabPolls: '투표',
     copyLink: '링크 복사',
     linkCopied: '링크를 복사했습니다',
     notFound: '여정을 찾을 수 없습니다',
@@ -31,6 +32,9 @@ export const copy = {
   },
   notes: { add: '메모 추가', title: '제목', untitled: '제목 없음', empty: '아직 메모가 없습니다', edit: '편집' },
   image: { label: '이미지', add: '이미지 추가' },
+  // 자유게시판 문구는 사용자 확정 전인 초안이다. 확정되면 Trip.tsx에 탭을 연다
+  board: { tab: '자유게시판', post: '올리기', empty: '아직 글이 없습니다' },
+  poll: { text: '안건', youtube: '유튜브 주소', add: '추가', up: '찬성', down: '반대' },
   stay: { add: '숙소 추가', checkIn: '체크인', checkOut: '체크아웃' },
   sticker: { label: '스티커', none: '스티커 없음' },
   sheet: {
