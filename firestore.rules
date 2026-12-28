@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function tripEmail() { return request.auth.token.email; }
+    function tripAuthed() { return request.auth != null && request.auth.token.email_verified == true; }
+    function isTripMember(tid) {
+      return tripAuthed() && tripEmail() in get(/databases/$(database)/documents/trip_trips/$(tid)).data.members;
+    }
+
+    match /trip_trips/{tid} {
+      allow read: if tripAuthed() && tripEmail() in resource.data.members;
+      allow create: if tripAuthed() && request.resource.data.members == [tripEmail()];
+      allow update: if tripAuthed() && (
+        // 동행의 수정. 수정 후에도 본인은 members에 남아 있어야 한다
+        (tripEmail() in resource.data.members && tripEmail() in request.resource.data.members) ||
+        // 링크로 들어온 사람의 참여. members에 본인만 추가하고 다른 필드는 건드리지 못한다
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+          && request.resource.data.members.hasAll(resource.data.members)
+          && request.resource.data.members.removeAll(resource.data.members) == [tripEmail()])
+      );
+      allow delete: if false;
+
+      match /blocks/{bid} {
+        allow read, write: if isTripMember(tid);
+      }
+    }
+  }
+}
