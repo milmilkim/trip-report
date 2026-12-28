@@ -13,7 +13,7 @@ import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
-import {RichTextEditor, RichTextEditorToolbar, type RichTextEditorRef} from '@astryxdesign/richtext'
+import {RichTextEditor, RichTextEditorToolbar, RichTextView, type RichTextEditorRef} from '@astryxdesign/richtext'
 import {copy} from '../copy'
 import {notePreview} from '../lib/notePreview'
 import {
@@ -150,6 +150,23 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
   )
 }
 
+function NoteView({note, onBack, onEdit}: {note: Note; onBack(): void; onEdit(): void}) {
+  return (
+    <VStack gap={3}>
+      <HStack hAlign="between" vAlign="center">
+        <IconButton label={copy.trip.tabNotes} variant="ghost" icon={<Icon icon="chevronLeft" />} onClick={onBack} />
+        <Button label={copy.notes.edit} onClick={onEdit} />
+      </HStack>
+      <Card padding={5}>
+        <VStack gap={3}>
+          <Heading level={2}>{note.title || copy.notes.untitled}</Heading>
+          {note.content && <RichTextView value={note.content} nodes={[ImageNode]} />}
+        </VStack>
+      </Card>
+    </VStack>
+  )
+}
+
 function NoteCard({note, onOpen}: {note: Note; onOpen(): void}) {
   const {text, image} = notePreview(note.content)
   const title = note.title || copy.notes.untitled
@@ -174,14 +191,28 @@ function NoteCard({note, onOpen}: {note: Note; onOpen(): void}) {
 export function Notes({trip}: {trip: Trip}) {
   const [notes, setNotes] = useState<Note[] | null>(null)
   const [openId, setOpenId] = useState<string | null>(null)
+  const [editing, setEditing] = useState(false)
 
   useEffect(() => subscribeNotes(trip.id, setNotes), [trip.id])
 
   if (notes === null) return null
   const open = notes.find(note => note.id === openId)
-  if (open) return <NoteEditor key={open.id} trip={trip} note={open} onBack={() => setOpenId(null)} />
+  // 카드를 누르면 보기 화면이 먼저 뜨고, 편집을 눌러야 에디터가 열린다
+  if (open && editing) {
+    return <NoteEditor key={open.id} trip={trip} note={open} onBack={() => setEditing(false)} />
+  }
+  if (open) return <NoteView note={open} onBack={() => setOpenId(null)} onEdit={() => setEditing(true)} />
 
-  const addButton = <Button variant="primary" label={copy.notes.add} onClick={() => setOpenId(addNote(trip.id))} />
+  const addButton = (
+    <Button
+      variant="primary"
+      label={copy.notes.add}
+      onClick={() => {
+        setOpenId(addNote(trip.id))
+        setEditing(true)
+      }}
+    />
+  )
 
   if (notes.length === 0) {
     return (
@@ -196,7 +227,14 @@ export function Notes({trip}: {trip: Trip}) {
       <HStack hAlign="end">{addButton}</HStack>
       <Grid columns={{minWidth: 240}} gap={3}>
         {notes.map(note => (
-          <NoteCard key={note.id} note={note} onOpen={() => setOpenId(note.id)} />
+          <NoteCard
+            key={note.id}
+            note={note}
+            onOpen={() => {
+              setOpenId(note.id)
+              setEditing(false)
+            }}
+          />
         ))}
       </Grid>
     </VStack>

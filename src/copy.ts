@@ -27,7 +27,7 @@ export const copy = {
     airline: '항공사',
     flightNo: '편명',
   },
-  notes: { add: '메모 추가', title: '제목', untitled: '제목 없음', empty: '아직 메모가 없습니다' },
+  notes: { add: '메모 추가', title: '제목', untitled: '제목 없음', empty: '아직 메모가 없습니다', edit: '편집' },
   image: { label: '이미지', add: '이미지 추가' },
   sticker: { label: '스티커', none: '스티커 없음' },
   block: { text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
