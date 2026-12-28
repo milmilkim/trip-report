@@ -33,9 +33,9 @@ function CreateTripDialog({onClose}: {onClose(): void}) {
   }
 
   return (
-    <Dialog isOpen onOpenChange={open => !open && onClose()} purpose="form" width={380}>
-      <DialogHeader title={copy.trips.create} onOpenChange={onClose} />
-      <VStack gap={4} padding={4}>
+    <Dialog isOpen onOpenChange={open => !open && onClose()} purpose="form" width={380} padding={5}>
+      <VStack gap={4}>
+        <DialogHeader title={copy.trips.create} onOpenChange={onClose} />
         <TextInput label={copy.fields.title} value={title} onChange={setTitle} hasAutoFocus width="100%" />
         <Field label={copy.fields.period} inputID="trip-period" isGroupLabel>
           <Calendar mode="range" value={range} onChange={setRange} />

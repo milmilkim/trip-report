@@ -2,6 +2,7 @@ import {useState} from 'react'
 import {BottomSheet} from '@astryxdesign/core/BottomSheet'
 import {Button} from '@astryxdesign/core/Button'
 import {Dialog, DialogHeader} from '@astryxdesign/core/Dialog'
+import {Heading} from '@astryxdesign/core/Heading'
 import {HStack} from '@astryxdesign/core/HStack'
 import {TextArea} from '@astryxdesign/core/TextArea'
 import {VStack} from '@astryxdesign/core/VStack'
@@ -72,13 +73,18 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
   const onOpenChange = (isOpen: boolean) => !isOpen && onClose()
 
   return isWide ? (
-    <Dialog isOpen onOpenChange={onOpenChange} purpose="form" width={420}>
-      <DialogHeader title={title} onOpenChange={onOpenChange} />
-      <VStack padding={4}>{body}</VStack>
+    <Dialog isOpen onOpenChange={onOpenChange} purpose="form" width={420} padding={5}>
+      <VStack gap={4}>
+        <DialogHeader title={title} onOpenChange={onOpenChange} />
+        {body}
+      </VStack>
     </Dialog>
   ) : (
     <BottomSheet isOpen onOpenChange={onOpenChange} purpose="form" label={title} height="hug" padding={4}>
-      {body}
+      <VStack gap={4}>
+        <Heading level={2}>{title}</Heading>
+        {body}
+      </VStack>
     </BottomSheet>
   )
 }

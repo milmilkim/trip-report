@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {Navigate, useNavigate, useParams} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
+import {Card} from '@astryxdesign/core/Card'
 import {Calendar, type DateRange, type ISODateString} from '@astryxdesign/core/Calendar'
 import {Center} from '@astryxdesign/core/Center'
 import {Field} from '@astryxdesign/core/Field'
@@ -61,9 +62,11 @@ function SettingsForm({trip}: {trip: Trip}) {
   }
 
   return (
-    <HStack hAlign="center">
-      <VStack gap={5} padding={5} width="100%" maxWidth={480}>
+    <HStack hAlign="center" padding={5}>
+      <VStack gap={4} width="100%" maxWidth={480}>
         <Heading level={1}>{copy.trip.settings}</Heading>
+        <Card padding={5}>
+        <VStack gap={5}>
         <TextInput label={copy.fields.title} value={title} onChange={setTitle} width="100%" />
         <Field label={copy.fields.period} inputID="settings-period" isGroupLabel>
           <Calendar mode="range" value={range} onChange={setRange} />
@@ -112,6 +115,8 @@ function SettingsForm({trip}: {trip: Trip}) {
           <Button label={copy.block.cancel} onClick={back} />
           <Button variant="primary" label={copy.block.save} isDisabled={!canSave} clickAction={save} />
         </HStack>
+        </VStack>
+        </Card>
       </VStack>
     </HStack>
   )

@@ -12,6 +12,12 @@
   --fc-classic-event: var(--color-accent);
   --fc-classic-highlight: var(--color-accent-muted);
   --fc-classic-today: transparent;
+  --fc-classic-button: var(--color-background-surface);
+  --fc-classic-button-foreground: var(--color-text-primary);
+  --fc-classic-button-border: var(--color-border-emphasized);
+  --fc-classic-button-strong: var(--color-background-muted);
+  --fc-classic-button-strong-border: var(--color-border-emphasized);
+  --fc-classic-button-outline: var(--color-accent-muted);
 }
 
 .tt-block {
@@ -44,12 +50,12 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .block-color {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   padding: 0;
   border: 1px solid var(--color-border-emphasized);
   border-radius: 50%;
@@ -59,7 +65,7 @@
 .block-color-none {
   width: auto;
   padding: 0 10px;
-  border-radius: 14px;
+  border-radius: 13px;
   background: var(--color-background-surface);
   color: var(--color-text-primary);
   font: inherit;

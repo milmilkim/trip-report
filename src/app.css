@@ -6,3 +6,14 @@
   font-display: swap;
   src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeo-Variable.woff) format('woff');
 }
+
+/* Theme은 색 변수만 주고 바탕은 칠하지 않는다. 시스템 다크 모드에서 흰 바탕에 밝은 글자가 되지 않게 한다 */
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  font-family: var(--font-family-body);
+}

@@ -1,5 +1,6 @@
 import {Navigate, useLocation} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
+import {Card} from '@astryxdesign/core/Card'
 import {Center} from '@astryxdesign/core/Center'
 import {Heading} from '@astryxdesign/core/Heading'
 import {VStack} from '@astryxdesign/core/VStack'
@@ -14,6 +15,7 @@ export function Login() {
 
   return (
     <Center minHeight="100dvh" padding={4}>
+      <Card padding={8}>
       <VStack gap={6} hAlign="center">
         <Heading level={1}>{copy.appName}</Heading>
         <Button
@@ -25,6 +27,7 @@ export function Login() {
           clickAction={() => signIn().catch(console.error)}
         />
       </VStack>
+      </Card>
     </Center>
   )
 }
