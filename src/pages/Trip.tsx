@@ -12,6 +12,7 @@ import {Text} from '@astryxdesign/core/Text'
 import {useToast} from '@astryxdesign/core/Toast'
 import {VStack} from '@astryxdesign/core/VStack'
 import {Flights} from '../components/Flights'
+import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
@@ -60,11 +61,12 @@ export function Trip() {
         <HStack hAlign="between" vAlign="center" gap={3} wrap="wrap">
           <VStack gap={1}>
             <Heading level={1}>{trip.title}</Heading>
-            <HStack gap={3}>
+            <HStack gap={3} vAlign="center">
               <Text color="secondary">
                 {formatDay(trip.startDate)} ~ {formatDay(trip.endDate)}
               </Text>
               <Text color="secondary">{copy.trip.memberCount(trip.members.length)}</Text>
+              <Members trip={trip} />
             </HStack>
           </VStack>
           <HStack gap={2}>

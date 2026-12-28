@@ -1,10 +1,10 @@
 import {useEffect, useState} from 'react'
 import {useAuth} from './auth'
-import {joinTrip, subscribeTrip, type Trip} from './trips'
+import {joinTrip, saveProfile, subscribeTrip, type Trip} from './trips'
 
 // undefined는 여는 중, null은 없는 여정
 export function useTrip(tripId: string): Trip | null | undefined {
-  const {email} = useAuth()
+  const {user, email} = useAuth()
   const [trip, setTrip] = useState<Trip | null>()
 
   useEffect(() => {
@@ -30,6 +30,17 @@ export function useTrip(tripId: string): Trip | null | undefined {
       unsubscribe()
     }
   }, [tripId, email])
+
+  // 다른 동행의 화면에 내 이름과 사진이 보이도록 여정에 적어 둔다
+  const uid = user?.uid
+  const name = user?.displayName ?? ''
+  const photo = user?.photoURL ?? ''
+  const saved = uid ? trip?.profiles?.[uid] : undefined
+  const isMember = Boolean(trip?.members.includes(email))
+  const isStale = !saved || saved.name !== name || saved.photo !== photo
+  useEffect(() => {
+    if (uid && isMember && isStale) saveProfile(tripId, uid, {email, name, photo}).catch(console.error)
+  }, [tripId, uid, email, name, photo, isMember, isStale])
 
   return trip && trip.id !== tripId ? undefined : trip
 }

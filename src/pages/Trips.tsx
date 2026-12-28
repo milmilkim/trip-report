@@ -14,10 +14,39 @@ import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Members} from '../components/Members'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
+import {coverOf} from '../lib/cover'
 import {dayCount, formatDay} from '../lib/time'
 import {createTrip, subscribeTrips, type Trip} from '../lib/trips'
+
+function TripCard({trip}: {trip: Trip}) {
+  const cover = coverOf(trip.cover)
+  const style =
+    cover.kind === 'color'
+      ? {background: cover.background}
+      : cover.kind === 'image'
+        ? // 사진 위 글자가 읽히도록 아래쪽을 어둡게 덮는다
+          {backgroundImage: `linear-gradient(transparent 25%, rgb(0 0 0 / 0.7)), url("${cover.url}")`}
+        : undefined
+
+  return (
+    <ClickableCard label={trip.title} href={`/t/${trip.id}`} padding={0}>
+      <div className={`trip-cover trip-cover-${cover.kind}`} style={style}>
+        <VStack gap={1}>
+          <Heading level={2} maxLines={1} color="inherit">
+            {trip.title}
+          </Heading>
+          <Text color="inherit">
+            {formatDay(trip.startDate)} ~ {formatDay(trip.endDate)}
+          </Text>
+          <Members trip={trip} />
+        </VStack>
+      </div>
+    </ClickableCard>
+  )
+}
 
 function CreateTripDialog({onClose}: {onClose(): void}) {
   const {email} = useAuth()
@@ -82,19 +111,7 @@ export function Trips() {
           </HStack>
           <Grid columns={{minWidth: 260}} gap={3}>
             {trips.map(trip => (
-              <ClickableCard key={trip.id} label={trip.title} href={`/t/${trip.id}`}>
-                <VStack gap={1}>
-                  <Heading level={2} maxLines={1}>
-                    {trip.title}
-                  </Heading>
-                  <Text color="secondary">
-                    {formatDay(trip.startDate)} ~ {formatDay(trip.endDate)}
-                  </Text>
-                  <Text color="secondary" type="supporting">
-                    {copy.trip.memberCount(trip.members.length)}
-                  </Text>
-                </VStack>
-              </ClickableCard>
+              <TripCard key={trip.id} trip={trip} />
             ))}
           </Grid>
         </>

@@ -29,7 +29,12 @@ export type Trip = {
   slotMaxTime: string
   members: string[]
   images?: TripImage[]
+  cover?: string
+  // 동행이 여정을 열 때 자기 Google 계정 이름과 사진을 적어 둔다. 키는 uid
+  profiles?: Record<string, Profile>
 }
+
+export type Profile = {email: string; name: string; photo: string}
 
 export type TripImage = {url: string; publicId: string; at: string}
 
@@ -154,4 +159,8 @@ export async function deleteImage(tripId: string, image: TripImage): Promise<voi
   await updateDoc(tripRef(tripId), {images: arrayRemove(image)})
   const using = await getDocs(query(blocksRef(tripId), where('images', 'array-contains', image.url)))
   await Promise.all(using.docs.map(block => updateDoc(block.ref, {images: arrayRemove(image.url)})))
+}
+
+export function saveProfile(tripId: string, uid: string, profile: Profile): Promise<void> {
+  return updateDoc(tripRef(tripId), {[`profiles.${uid}`]: profile})
 }

@@ -14,7 +14,7 @@ export const copy = {
     linkCopied: '링크를 복사했습니다',
     notFound: '여정을 찾을 수 없습니다',
   },
-  fields: { title: '이름', period: '기간', hours: '표시 시간', members: '동행' },
+  fields: { title: '이름', period: '기간', hours: '표시 시간', members: '동행', cover: '커버' },
   flight: {
     direction: '구분',
     out: '가는편',

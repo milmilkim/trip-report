@@ -17,3 +17,18 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-family-body);
 }
+
+.trip-cover {
+  display: flex;
+  align-items: flex-end;
+  min-height: 132px;
+  padding: 16px;
+  border-radius: var(--radius-container);
+  background-size: cover;
+  background-position: center;
+  color: var(--color-text-primary);
+}
+
+.trip-cover-image {
+  color: #fff;
+}

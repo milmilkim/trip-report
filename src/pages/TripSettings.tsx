@@ -15,10 +15,11 @@ import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
+import '../components/timetable.css'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
 import {changedFields} from '../lib/diff'
-import {dayCount, formatTime, isValidSlotRange} from '../lib/time'
+import {BLOCK_COLORS, dayCount, formatTime, isValidSlotRange} from '../lib/time'
 import {updateTrip, type Trip} from '../lib/trips'
 import {useTrip} from '../lib/useTrip'
 
@@ -42,6 +43,7 @@ function SettingsForm({trip}: {trip: Trip}) {
   const [slotMinTime, setSlotMinTime] = useState(trip.slotMinTime)
   const [slotMaxTime, setSlotMaxTime] = useState(trip.slotMaxTime)
   const [removed, setRemoved] = useState<string[]>([])
+  const [cover, setCover] = useState(trip.cover ?? '')
   const members = trip.members.filter(member => !removed.includes(member))
 
   const back = () => navigate(`/t/${trip.id}`)
@@ -59,6 +61,7 @@ function SettingsForm({trip}: {trip: Trip}) {
       endDate: range.end,
       slotMinTime,
       slotMaxTime,
+      cover,
     })
     // 쓰기는 캐시에 바로 반영되고 오프라인에서는 끝나지 않으므로 기다리지 않는다
     if (Object.keys(patch).length > 0 || removed.length > 0) {
@@ -97,6 +100,44 @@ function SettingsForm({trip}: {trip: Trip}) {
               width={120}
             />
           </HStack>
+        </Field>
+        <Field label={copy.fields.cover} inputID="settings-cover" isGroupLabel>
+          <div className="block-colors" role="radiogroup" aria-label={copy.fields.cover}>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={cover === ''}
+              className="block-color block-color-none"
+              onClick={() => setCover('')}
+            >
+              {copy.block.noColor}
+            </button>
+            {BLOCK_COLORS.map(name => (
+              <button
+                key={name}
+                type="button"
+                role="radio"
+                aria-checked={cover === name}
+                aria-label={name}
+                className="block-color"
+                style={{background: `var(--color-background-${name})`}}
+                onClick={() => setCover(name)}
+              />
+            ))}
+            {[...(trip.images ?? [])].reverse().map(image => (
+              <button
+                key={image.url}
+                type="button"
+                role="radio"
+                aria-checked={cover === image.url}
+                aria-pressed={cover === image.url}
+                className="block-image-open"
+                onClick={() => setCover(image.url)}
+              >
+                <img src={image.url} alt="" />
+              </button>
+            ))}
+          </div>
         </Field>
         <Field label={copy.fields.members} inputID="settings-members" isGroupLabel>
           <VStack gap={1}>
