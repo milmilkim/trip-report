@@ -32,5 +32,15 @@ export const copy = {
   image: { label: '이미지', add: '이미지 추가' },
   stay: { add: '숙소 추가', checkIn: '체크인', checkOut: '체크아웃' },
   sticker: { label: '스티커', none: '스티커 없음' },
+  sheet: {
+    backup: '시트 백업',
+    list: '백업 시트',
+    item: (name: string, at: string) => `${name} ${at}`,
+    done: '구글 시트에 백업했습니다',
+    failed: '백업하지 못했습니다',
+    fileName: (tripTitle: string) => `${tripTitle} 출장보고서`,
+    tabBlocks: '일정',
+    color: '색',
+  },
   block: { add: '일정 추가', start: '시작', end: '끝', text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
 } as const

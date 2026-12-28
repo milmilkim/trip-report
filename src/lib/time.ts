@@ -18,10 +18,10 @@ export type Block = {
   flightNo?: string
 }
 
-const DAY_MS = 86_400_000
+export const DAY_MS = 86_400_000
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
-function utcDay(date: string): number {
+export function utcDay(date: string): number {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
   return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : NaN
 }
@@ -31,7 +31,7 @@ export function dayCount(startDate: string, endDate: string): number {
   return days > 0 ? days : 0
 }
 
-function slotMinutes(time: string): number {
+export function slotMinutes(time: string): number {
   const m = /^(\d{2}):(00|30)$/.exec(time)
   return m ? +m[1] * 60 + +m[2] : NaN
 }
@@ -71,6 +71,12 @@ export function blockToEvent(block: Block) {
 export function formatDay(date: string): string {
   const d = new Date(utcDay(date))
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAYS[d.getUTCDay()]})`
+}
+
+// 백업한 시각처럼 실제 순간을 가리키는 값은 기기의 시간대로 보인다
+export function formatStamp(iso: string): string {
+  const d = new Date(iso)
+  return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 export function formatTime(time: string): string {
