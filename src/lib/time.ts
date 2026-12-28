@@ -51,3 +51,9 @@ export function formatDay(date: string): string {
 export function formatTime(time: string): string {
   return time.replace(/^0/, '')
 }
+
+// 표시 시간이 자정을 넘으면 마지막 날 열의 새벽 칸은 날짜로는 종료일 다음 날이다
+export function validRangeEnd(endDate: string, slotMaxTime: string): string {
+  const overflow = Math.max(slotMinutes(slotMaxTime) - 24 * 60, 0)
+  return new Date(utcDay(endDate) + DAY_MS + overflow * 60_000).toISOString().slice(0, 16)
+}

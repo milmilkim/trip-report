@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {blockToEvent, dayCount, formatDay, formatTime, isValidSlotRange, toLocalString} from './time'
+import {blockToEvent, dayCount, formatDay, formatTime, isValidSlotRange, toLocalString, validRangeEnd} from './time'
 
 describe('dayCount', () => {
   it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
@@ -51,4 +51,12 @@ describe('formatTime', () => {
     expect(formatTime('13:30')).toBe('13:30')
     expect(formatTime('26:00')).toBe('26:00')
   })
+})
+describe('validRangeEnd', () => {
+  it('자정 이전에 끝나면 종료일 다음 날 0시', () => {
+    expect(validRangeEnd('2027-02-07', '24:00')).toBe('2027-02-08T00:00')
+    expect(validRangeEnd('2027-02-07', '22:30')).toBe('2027-02-08T00:00')
+  })
+  it('자정을 넘기면 마지막 날의 새벽 칸까지 포함한다', () =>
+    expect(validRangeEnd('2027-02-07', '26:30')).toBe('2027-02-08T02:30'))
 })

@@ -10,6 +10,7 @@ import {Spinner} from '@astryxdesign/core/Spinner'
 import {Tab, TabList} from '@astryxdesign/core/TabList'
 import {Text} from '@astryxdesign/core/Text'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
 import {formatDay} from '../lib/time'
 import {useTrip} from '../lib/useTrip'
@@ -64,6 +65,9 @@ export function Trip() {
         <TabList value="timetable" onChange={() => {}} hasDivider>
           <Tab value="timetable" label={copy.trip.tabTimetable} />
         </TabList>
+      </VStack>
+      <VStack paddingInline={5}>
+        <Timetable trip={trip} />
       </VStack>
     </VStack>
   )
