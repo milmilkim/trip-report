@@ -6,10 +6,10 @@ import {copy} from '../copy'
 import {deleteImage, type Trip, type TripImage} from '../lib/trips'
 import './timetable.css'
 
-// 이 여정에 올린 이미지 전부. 어디에도 붙지 않은 이미지도 여기서 보고 지울 수 있다
-export function ImageShelf({trip, onDeleted}: {trip: Trip; onDeleted?(image: TripImage): void}) {
+// 이 메모에서 올린 이미지. 본문에서 뺀 이미지도 여기 남아 있어 지울 수 있다
+export function ImageShelf({trip, urls, onDeleted}: {trip: Trip; urls: string[]; onDeleted?(image: TripImage): void}) {
   const [zoomed, setZoomed] = useState<number | null>(null)
-  const images = [...(trip.images ?? [])].reverse()
+  const images = (trip.images ?? []).filter(image => urls.includes(image.url)).reverse()
 
   if (images.length === 0) return null
 

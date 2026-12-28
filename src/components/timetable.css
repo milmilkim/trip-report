@@ -31,27 +31,19 @@
   overflow-wrap: anywhere;
 }
 
-.tt-block-memo::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-text-primary);
+.tt-memo {
+  margin-top: 2px;
+  font-size: 11px;
+  opacity: 0.7;
 }
 
-/* 이미지가 있는 블록. 메모 점 왼쪽에 네모로 표시한다 */
-.tt-block-image::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  right: 13px;
-  width: 6px;
-  height: 6px;
-  border: 1.5px solid var(--color-text-primary);
-  box-sizing: border-box;
+.tt-thumb {
+  display: block;
+  width: 40px;
+  height: 40px;
+  margin-top: 4px;
+  object-fit: cover;
+  border-radius: 4px;
 }
 
 .tt-sticker {
@@ -63,6 +55,12 @@
   font-size: 18px;
   line-height: 22px;
   text-align: center;
+}
+
+.tt-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
 }
 
 .tt-plain {

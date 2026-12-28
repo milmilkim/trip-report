@@ -13,7 +13,7 @@ export function Modal({title, onClose, children}: {title: string; onClose(): voi
 
   return isWide ? (
     // Dialog는 높이를 75dvh로 자르기만 하고 넘친 내용을 굴려주지 않는다. 머리는 고정하고 본문만 스크롤한다
-    <Dialog isOpen onOpenChange={onOpenChange} purpose="form" width={420} padding={0}>
+    <Dialog isOpen onOpenChange={onOpenChange} purpose="info" width={420} padding={0}>
       <div className="modal">
         <div className="modal-head">
           <DialogHeader title={title} onOpenChange={onOpenChange} />
@@ -22,7 +22,7 @@ export function Modal({title, onClose, children}: {title: string; onClose(): voi
       </div>
     </Dialog>
   ) : (
-    <BottomSheet isOpen onOpenChange={onOpenChange} purpose="form" label={title} height="hug" padding={4}>
+    <BottomSheet isOpen onOpenChange={onOpenChange} purpose="info" label={title} height="hug" padding={4}>
       <VStack gap={4}>
         <Heading level={2}>{title}</Heading>
         {children}

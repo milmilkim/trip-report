@@ -1,4 +1,5 @@
 import {useEffect, useMemo, useState} from 'react'
+import {Button} from '@astryxdesign/core/Button'
 import FullCalendar from '@fullcalendar/react'
 import interactionPlugin from '@fullcalendar/react/interaction'
 import koLocale from '@fullcalendar/react/locales/ko'
@@ -8,21 +9,24 @@ import '@fullcalendar/react/skeleton.css'
 import '@fullcalendar/react/themes/classic/theme.css'
 import '@fullcalendar/react/themes/classic/palette.css'
 import './timetable.css'
+import {copy} from '../copy'
 import {
   blockToEvent,
   dayCount,
   formatDay,
   formatTime,
   sameColumn,
+  stayEvents,
   toLocalString,
   validRangeEnd,
   type Block,
 } from '../lib/time'
 import {stickerUrl} from '../lib/stickers'
-import {addBlock, deleteBlock, subscribeBlocks, updateBlock, type Trip} from '../lib/trips'
+import {addBlock, commitImages, deleteBlock, subscribeBlocks, updateBlock, type Trip} from '../lib/trips'
 import {useIsWide} from '../lib/useIsWide'
 import {BlockDialog} from './BlockDialog'
 import {FlightDialog} from './FlightDialog'
+import {StayDialog} from './StayDialog'
 
 // 프리셋에 없는 값은 SVG로 바꾸기 전에 저장된 이모지 글자라서 글자 그대로 보인다
 function Sticker({value}: {value: string}) {
@@ -40,20 +44,31 @@ export function Timetable({trip}: {trip: Trip}) {
   const isWide = useIsWide()
   const [blocks, setBlocks] = useState<Block[]>([])
   const [draft, setDraft] = useState<Draft | null>(null)
+  // 폰에서는 하루씩 보이므로 지금 보고 있는 날짜에 일정을 추가한다
+  const [visibleDate, setVisibleDate] = useState(trip.startDate)
 
   useEffect(() => subscribeBlocks(trip.id, setBlocks), [trip.id])
 
-  const events = useMemo(() => blocks.map(blockToEvent), [blocks])
+  const events = useMemo(
+    () =>
+      blocks.flatMap(block =>
+        block.kind === 'stay'
+          ? stayEvents(block, {checkIn: copy.stay.checkIn, checkOut: copy.stay.checkOut})
+          : [blockToEvent(block)],
+      ),
+    [blocks],
+  )
   const days = isWide ? dayCount(trip.startDate, trip.endDate) : 1
 
   // 여러 날짜에 걸친 블록은 만들지 않는다 (스펙)
   const inColumn = (span: {start: Date; end: Date}) =>
     sameColumn(toLocalString(span.start), toLocalString(span.end), trip.slotMinTime)
 
-  function save(patch: Pick<Block, 'text' | 'memo' | 'color' | 'sticker' | 'images' | 'place'>) {
+  function save(patch: Pick<Block, 'start' | 'end' | 'text' | 'memo' | 'color' | 'sticker' | 'images' | 'place'>) {
     if (!draft) return
     const write = draft.id ? updateBlock(trip.id, draft.id, patch) : addBlock(trip.id, {...draft, ...patch})
     write.catch(console.error)
+    commitImages(trip.id, patch.images ?? [])
     setDraft(null)
   }
 
@@ -64,6 +79,15 @@ export function Timetable({trip}: {trip: Trip}) {
 
   return (
     <div className="timetable">
+      {/* 끌어서 만들 수 없는 폰에서도 일정을 추가할 수 있게 한다 */}
+      <div className="tt-toolbar">
+        <Button
+          label={copy.block.add}
+          onClick={() =>
+            setDraft({start: `${visibleDate}T09:00`, end: `${visibleDate}T10:00`, text: '', memo: '', color: ''})
+          }
+        />
+      </div>
       <FullCalendar
         // initialDate와 views는 처음 한 번만 읽히므로 기간이나 화면 너비가 바뀌면 다시 만든다
         key={`${trip.startDate}:${days}`}
@@ -94,24 +118,20 @@ export function Timetable({trip}: {trip: Trip}) {
         events={events}
         eventClass={info => (info.event.extendedProps.colorKey ? '' : 'tt-plain')}
         eventContent={info => (
-          <div
-            className={[
-              'tt-block',
-              info.event.extendedProps.memo && 'tt-block-memo',
-              info.event.extendedProps.imageCount > 0 && 'tt-block-image',
-            ]
-              .filter(Boolean)
-              .join(' ')}
-          >
+          <div className="tt-block">
             {info.event.title}
+            {info.event.extendedProps.memo && <div className="tt-memo">{info.event.extendedProps.memo}</div>}
+            {info.event.extendedProps.image && <img className="tt-thumb" src={info.event.extendedProps.image} alt="" />}
             <Sticker value={info.event.extendedProps.sticker} />
           </div>
         )}
+        datesSet={info => setVisibleDate(toLocalString(info.start).slice(0, 10))}
         select={info => {
           info.view.calendar.unselect()
           setDraft({start: toLocalString(info.start), end: toLocalString(info.end), text: '', memo: '', color: ''})
         }}
-        eventClick={info => setDraft(blocks.find(block => block.id === info.event.id) ?? null)}
+        // 숙박 표시의 id는 '블록 id:in' 또는 ':out' 이다
+        eventClick={info => setDraft(blocks.find(block => block.id === info.event.id.split(':')[0]) ?? null)}
         eventChange={({event}) => {
           if (!event.start || !event.end) return
           updateBlock(trip.id, event.id, {start: toLocalString(event.start), end: toLocalString(event.end)}).catch(
@@ -126,7 +146,10 @@ export function Timetable({trip}: {trip: Trip}) {
           onClose={() => setDraft(null)}
         />
       )}
-      {draft && draft.kind !== 'flight' && (
+      {draft?.kind === 'stay' && draft.id && (
+        <StayDialog trip={trip} stay={{...draft, id: draft.id}} onClose={() => setDraft(null)} />
+      )}
+      {draft && !draft.kind && (
         <BlockDialog
           trip={trip}
           key={draft.id ?? draft.start}

@@ -11,7 +11,7 @@ import {TimeInput, type ISOTimeString} from '@astryxdesign/core/TimeInput'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {flightEnd, formatDay, type Block} from '../lib/time'
-import {addBlock, deleteBlock, updateBlock, type Trip} from '../lib/trips'
+import {addBlock, commitImages, deleteBlock, updateBlock, type Trip} from '../lib/trips'
 import {ImagePicker} from './ImagePicker'
 import {Modal} from './Modal'
 
@@ -52,6 +52,7 @@ export function FlightDialog({trip, flight, onClose}: Props) {
     }
     const write = flight ? updateBlock(tripId, flight.id, data) : addBlock(tripId, data)
     write.catch(console.error)
+    commitImages(tripId, images)
     onClose()
   }
 

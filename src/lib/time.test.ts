@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {blockToEvent, dayCount, flightEnd, flightTitle, formatDay, formatTime, isValidSlotRange, sameColumn, toLocalString, validRangeEnd} from './time'
+import {blockToEvent, dayCount, flightEnd, flightTitle, formatDay, formatTime, isValidSlotRange, sameColumn, stayEvents, toLocalString, validRangeEnd} from './time'
 
 describe('dayCount', () => {
   it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
@@ -90,4 +90,20 @@ describe('항공편', () => {
   })
   it('일반 블록은 옮길 수 있다', () =>
     expect(blockToEvent({...flight, kind: undefined, text: '출국'}).editable).toBe(true))
+})
+describe('stayEvents', () => {
+  const stay = {
+    id: 's1', kind: 'stay' as const, text: '호텔 게이한', memo: '', color: '' as const,
+    start: '2027-02-13T15:00', end: '2027-02-16T11:00',
+  }
+  const labels = {checkIn: '체크인', checkOut: '체크아웃'}
+  it('체크인과 체크아웃을 30분짜리 표시 두 개로 만든다', () => {
+    const [checkIn, checkOut] = stayEvents(stay, labels)
+    expect(checkIn).toMatchObject({id: 's1:in', title: '체크인 호텔 게이한', start: '2027-02-13T15:00', end: '2027-02-13T15:30'})
+    expect(checkOut).toMatchObject({id: 's1:out', title: '체크아웃 호텔 게이한', start: '2027-02-16T10:30', end: '2027-02-16T11:00'})
+  })
+  it('타임테이블에서 옮기거나 늘릴 수 없다', () =>
+    expect(stayEvents(stay, labels).every(event => event.editable === false)).toBe(true))
+  it('자정 직후 체크아웃은 전날로 넘어가서 시작한다', () =>
+    expect(stayEvents({...stay, end: '2027-02-16T00:10'}, labels)[1].start).toBe('2027-02-15T23:40'))
 })
