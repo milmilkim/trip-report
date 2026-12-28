@@ -11,6 +11,7 @@ export const copy = {
     tabFlights: '항공',
     tabNotes: '메모',
     tabStays: '숙박',
+    tabPolls: '투표',
     copyLink: '링크 복사',
     linkCopied: '링크를 복사했습니다',
     notFound: '여정을 찾을 수 없습니다',
@@ -42,5 +43,6 @@ export const copy = {
     tabBlocks: '일정',
     color: '색',
   },
+  poll: { text: '안건', youtube: '유튜브 주소', add: '추가', up: '찬성', down: '반대' },
   block: { add: '일정 추가', start: '시작', end: '끝', text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
 } as const

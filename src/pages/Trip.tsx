@@ -14,6 +14,7 @@ import {VStack} from '@astryxdesign/core/VStack'
 import {Flights} from '../components/Flights'
 import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
+import {Polls} from '../components/Polls'
 import {SheetMenu} from '../components/SheetMenu'
 import {Stays} from '../components/Stays'
 import {Timetable} from '../components/Timetable'
@@ -83,6 +84,7 @@ export function Trip() {
           <Tab value="flights" label={copy.trip.tabFlights} />
           <Tab value="stays" label={copy.trip.tabStays} />
           <Tab value="notes" label={copy.trip.tabNotes} />
+          <Tab value="polls" label={copy.trip.tabPolls} />
         </TabList>
       </VStack>
       <VStack paddingInline={5}>
@@ -90,6 +92,7 @@ export function Trip() {
         {tab === 'flights' && <Flights trip={trip} />}
         {tab === 'stays' && <Stays trip={trip} />}
         {tab === 'notes' && <Notes trip={trip} />}
+        {tab === 'polls' && <Polls trip={trip} />}
       </VStack>
     </VStack>
   )
