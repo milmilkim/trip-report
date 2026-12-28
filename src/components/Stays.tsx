@@ -9,6 +9,7 @@ import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {formatDay, formatTime, type Block} from '../lib/time'
 import {subscribeBlocks, type Trip} from '../lib/trips'
+import {PlaceLink} from './PlaceField'
 import {StayDialog} from './StayDialog'
 import './timetable.css'
 
@@ -43,7 +44,7 @@ export function Stays({trip}: {trip: Trip}) {
                   {copy.stay.checkOut} {when(stay.end)}
                 </Text>
               </VStack>
-              {stay.place && <Text color="secondary">{stay.place}</Text>}
+              {stay.place && <PlaceLink place={stay.place} />}
               {stay.images && stay.images.length > 0 && (
                 <div className="block-images">
                   {stay.images.map(url => (
