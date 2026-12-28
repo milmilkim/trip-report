@@ -10,12 +10,13 @@ import {BLOCK_COLORS, formatDay, formatTime, type Block, type BlockColor} from '
 import type {Trip} from '../lib/trips'
 import {ImagePicker} from './ImagePicker'
 import {Modal} from './Modal'
+import {PlaceField} from './PlaceField'
 import './timetable.css'
 
 type Props = {
   trip: Trip
   block: Omit<Block, 'id'> & {id?: string}
-  onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string; images: string[]}): void
+  onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string; images: string[]; place: string}): void
   onDelete?(): void
   onClose(): void
 }
@@ -25,6 +26,7 @@ export function BlockDialog({trip, block, onSave, onDelete, onClose}: Props) {
   const [memo, setMemo] = useState(block.memo)
   const [color, setColor] = useState(block.color)
   const [sticker, setSticker] = useState(block.sticker ?? '')
+  const [place, setPlace] = useState(block.place ?? '')
   const [images, setImages] = useState(block.images ?? [])
   const [busy, setBusy] = useState(false)
 
@@ -35,6 +37,7 @@ export function BlockDialog({trip, block, onSave, onDelete, onClose}: Props) {
     <VStack gap={4}>
       <TextArea label={copy.block.text} value={text} onChange={setText} rows={2} hasAutoFocus width="100%" />
       <TextArea label={copy.block.memo} value={memo} onChange={setMemo} rows={3} width="100%" />
+      <PlaceField value={place} onChange={setPlace} />
       {/* Astryx에 색 견본 선택 컴포넌트가 없어 직접 그린다. 색 이름 문구가 확정되지 않아 접근성 이름은 토큰 이름이다 */}
       <div className="block-colors" role="radiogroup">
         <button
@@ -96,7 +99,7 @@ export function BlockDialog({trip, block, onSave, onDelete, onClose}: Props) {
             variant="primary"
             label={copy.block.save}
             isDisabled={!canSave}
-            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color, sticker, images})}
+            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color, sticker, images, place: place.trim()})}
           />
         </HStack>
       </HStack>

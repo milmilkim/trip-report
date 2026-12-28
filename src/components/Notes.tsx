@@ -27,6 +27,7 @@ import {
 } from '../lib/trips'
 import {canUpload, uploadImage, type UploadedImage} from '../lib/upload'
 import {ImageShelf} from './ImageShelf'
+import {PlaceField, PlaceLink} from './PlaceField'
 import {ImageNode, ImagePastePlugin, insertImage, removeImageNodes} from './noteImage'
 
 const SAVE_DELAY_MS = 800
@@ -34,10 +35,11 @@ const SAVE_DELAY_MS = 800
 function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): void}) {
   const tripId = trip.id
   const [title, setTitle] = useState(note.title)
+  const [place, setPlace] = useState(note.place ?? '')
   const [uploading, setUploading] = useState(0)
   const editorRef = useRef<RichTextEditorRef>(null)
   const fileInput = useRef<HTMLInputElement>(null)
-  const pending = useRef<{title?: string; content?: string} | null>(null)
+  const pending = useRef<{title?: string; content?: string; place?: string} | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   const onUploaded = useCallback(
@@ -52,7 +54,7 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
   }
 
   // 입력이 멈추면 저장한다
-  function schedule(patch: {title?: string; content?: string}) {
+  function schedule(patch: {title?: string; content?: string; place?: string}) {
     pending.current = {...pending.current, ...patch}
     clearTimeout(timer.current)
     timer.current = setTimeout(flush, SAVE_DELAY_MS)
@@ -104,6 +106,13 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
               schedule({title: value})
             }}
             width="100%"
+          />
+          <PlaceField
+            value={place}
+            onChange={value => {
+              setPlace(value)
+              schedule({place: value.trim()})
+            }}
           />
           <RichTextEditor
             ref={editorRef}
@@ -160,6 +169,7 @@ function NoteView({note, onBack, onEdit}: {note: Note; onBack(): void; onEdit():
       <Card padding={5}>
         <VStack gap={3}>
           <Heading level={2}>{note.title || copy.notes.untitled}</Heading>
+          {note.place && <PlaceLink place={note.place} />}
           {note.content && <RichTextView value={note.content} nodes={[ImageNode]} />}
         </VStack>
       </Card>

@@ -8,6 +8,7 @@ export type Block = {
   memo: string
   color: BlockColor | ''
   sticker?: string
+  place?: string
   images?: string[]
   kind?: 'flight'
   direction?: 'out' | 'back'

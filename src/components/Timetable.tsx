@@ -50,7 +50,7 @@ export function Timetable({trip}: {trip: Trip}) {
   const inColumn = (span: {start: Date; end: Date}) =>
     sameColumn(toLocalString(span.start), toLocalString(span.end), trip.slotMinTime)
 
-  function save(patch: Pick<Block, 'text' | 'memo' | 'color' | 'sticker' | 'images'>) {
+  function save(patch: Pick<Block, 'text' | 'memo' | 'color' | 'sticker' | 'images' | 'place'>) {
     if (!draft) return
     const write = draft.id ? updateBlock(trip.id, draft.id, patch) : addBlock(trip.id, {...draft, ...patch})
     write.catch(console.error)
@@ -85,6 +85,7 @@ export function Timetable({trip}: {trip: Trip}) {
         selectMirror
         eventResizableFromStart
         selectMinDistance={12}
+        slotEventOverlap={false}
         selectAllow={inColumn}
         eventAllow={inColumn}
         slotHeaderFormat={info => timeOf(info.date.marker)}
