@@ -1,0 +1,47 @@
+import {describe, expect, it} from 'vitest'
+import {blockToEvent, dayCount, formatDay, isValidSlotRange, toLocalString} from './time'
+
+describe('dayCount', () => {
+  it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
+  it('하루짜리는 1', () => expect(dayCount('2027-02-03', '2027-02-03')).toBe(1))
+  it('종료일이 앞서면 0', () => expect(dayCount('2027-02-07', '2027-02-03')).toBe(0))
+  it('월을 넘겨도 센다', () => expect(dayCount('2027-01-30', '2027-02-02')).toBe(4))
+  it('형식이 틀리면 0', () => expect(dayCount('', '2027-02-03')).toBe(0))
+})
+describe('isValidSlotRange', () => {
+  it('기본 범위', () => expect(isValidSlotRange('07:00', '24:00')).toBe(true))
+  it('자정을 넘는 끝 시각', () => expect(isValidSlotRange('07:00', '26:00')).toBe(true))
+  it('시작이 끝과 같거나 늦으면 거부', () => {
+    expect(isValidSlotRange('09:00', '09:00')).toBe(false)
+    expect(isValidSlotRange('10:00', '09:00')).toBe(false)
+  })
+  it('30분 단위가 아니면 거부', () => expect(isValidSlotRange('07:15', '24:00')).toBe(false))
+  it('시작이 24시 이상이거나 끝이 30시를 넘으면 거부', () => {
+    expect(isValidSlotRange('24:00', '26:00')).toBe(false)
+    expect(isValidSlotRange('07:00', '30:30')).toBe(false)
+  })
+})
+describe('toLocalString', () => {
+  it('UTC 필드를 그대로 현지 시각 문자열로 쓴다', () =>
+    expect(toLocalString(new Date('2027-02-03T09:30:00Z'))).toBe('2027-02-03T09:30'))
+  it('기기 시간대와 무관하다', () => {
+    const tz = process.env.TZ
+    process.env.TZ = 'America/Los_Angeles'
+    expect(toLocalString(new Date('2027-02-04T01:00:00Z'))).toBe('2027-02-04T01:00')
+    process.env.TZ = tz
+  })
+})
+describe('blockToEvent', () => {
+  const base = { id: 'b1', start: '2027-02-03T09:00', end: '2027-02-03T10:30', text: '출국', memo: '' }
+  it('색 이름을 Astryx 토큰으로 바꾼다', () => {
+    const e = blockToEvent({ ...base, color: 'purple' })
+    expect(e).toMatchObject({ id: 'b1', title: '출국', start: '2027-02-03T09:00', end: '2027-02-03T10:30',
+      color: 'var(--color-background-purple)', contrastColor: 'var(--color-text-primary)' })
+    expect(e.extendedProps).toEqual({ memo: '', colorKey: 'purple' })
+  })
+  it('색 없는 블록은 surface 배경', () =>
+    expect(blockToEvent({ ...base, color: '' }).color).toBe('var(--color-background-surface)'))
+})
+describe('formatDay', () => {
+  it('월/일 (요일)', () => expect(formatDay('2027-02-03')).toBe('2/3 (수)'))
+})
