@@ -42,9 +42,16 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
   const pending = useRef<{title?: string; content?: string; place?: string} | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
+  const noteImages = useRef(note.images ?? [])
+  useEffect(() => {
+    noteImages.current = note.images ?? []
+  })
   const onUploaded = useCallback(
-    (image: UploadedImage) => void recordImage(tripId, image).catch(console.error),
-    [tripId],
+    (image: UploadedImage) => {
+      recordImage(tripId, image).catch(console.error)
+      updateNote(tripId, note.id, {images: [...noteImages.current, image.url]}).catch(console.error)
+    },
+    [tripId, note.id],
   )
 
   function flush() {
@@ -132,9 +139,13 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
               <HStack gap={2} vAlign="center" wrap="wrap">
                 <ImageShelf
                   trip={trip}
+                  urls={note.images ?? []}
                   onDeleted={image => {
                     const editor = editorRef.current?.getEditor()
                     if (editor) removeImageNodes(editor, image.url)
+                    updateNote(tripId, note.id, {images: noteImages.current.filter(url => url !== image.url)}).catch(
+                      console.error,
+                    )
                   }}
                 />
                 {uploading > 0 && <Spinner />}

@@ -10,6 +10,7 @@ export const copy = {
     tabTimetable: '타임테이블',
     tabFlights: '항공',
     tabNotes: '메모',
+    tabStays: '숙박',
     copyLink: '링크 복사',
     linkCopied: '링크를 복사했습니다',
     notFound: '여정을 찾을 수 없습니다',
@@ -29,6 +30,7 @@ export const copy = {
   },
   notes: { add: '메모 추가', title: '제목', untitled: '제목 없음', empty: '아직 메모가 없습니다', edit: '편집' },
   image: { label: '이미지', add: '이미지 추가' },
+  stay: { add: '숙소 추가', checkIn: '체크인', checkOut: '체크아웃' },
   sticker: { label: '스티커', none: '스티커 없음' },
-  block: { text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
+  block: { add: '일정 추가', start: '시작', end: '끝', text: '내용', memo: '메모', save: '저장', remove: '삭제', cancel: '취소', noColor: '색 없음' },
 } as const

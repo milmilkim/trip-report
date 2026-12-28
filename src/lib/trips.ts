@@ -20,7 +20,14 @@ import {db, TRIPS} from './firebase'
 import type {Preview} from './preview'
 import type {Block} from './time'
 
-export type Note = {id: string; title: string; content: string; place?: string; createdAt?: Timestamp | null}
+export type Note = {
+  id: string
+  title: string
+  content: string
+  place?: string
+  images?: string[]
+  createdAt?: Timestamp | null
+}
 
 export type Trip = {
   id: string
@@ -143,7 +150,11 @@ export function addNote(tripId: string): string {
   return ref.id
 }
 
-export function updateNote(tripId: string, noteId: string, patch: {title?: string; content?: string; place?: string}): Promise<void> {
+export function updateNote(
+  tripId: string,
+  noteId: string,
+  patch: {title?: string; content?: string; place?: string; images?: string[]},
+): Promise<void> {
   return updateDoc(doc(notesRef(tripId), noteId), {...patch, updatedAt: serverTimestamp()}).catch(ignoreMissing)
 }
 
@@ -181,5 +192,21 @@ export async function getPreview(tripId: string): Promise<Preview | null> {
   } catch (err) {
     console.error(err)
     return null
+  }
+}
+
+// 창에서 올린 이미지는 저장을 눌러야 여정의 이미지 목록에 기록한다. 취소하면 앱에는 흔적이 남지 않는다
+const uploadedNotSaved = new Map<string, string>()
+
+export function holdUpload(image: {url: string; publicId: string}) {
+  uploadedNotSaved.set(image.url, image.publicId)
+}
+
+export function commitImages(tripId: string, urls: string[]) {
+  for (const url of urls) {
+    const publicId = uploadedNotSaved.get(url)
+    if (!publicId) continue
+    uploadedNotSaved.delete(url)
+    recordImage(tripId, {url, publicId}).catch(console.error)
   }
 }

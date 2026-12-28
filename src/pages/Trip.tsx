@@ -14,6 +14,7 @@ import {VStack} from '@astryxdesign/core/VStack'
 import {Flights} from '../components/Flights'
 import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
+import {Stays} from '../components/Stays'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
 import {previewOf} from '../lib/preview'
@@ -78,12 +79,14 @@ export function Trip() {
         <TabList value={tab} onChange={setTab} hasDivider>
           <Tab value="timetable" label={copy.trip.tabTimetable} />
           <Tab value="flights" label={copy.trip.tabFlights} />
+          <Tab value="stays" label={copy.trip.tabStays} />
           <Tab value="notes" label={copy.trip.tabNotes} />
         </TabList>
       </VStack>
       <VStack paddingInline={5}>
         {tab === 'timetable' && <Timetable trip={trip} />}
         {tab === 'flights' && <Flights trip={trip} />}
+        {tab === 'stays' && <Stays trip={trip} />}
         {tab === 'notes' && <Notes trip={trip} />}
       </VStack>
     </VStack>

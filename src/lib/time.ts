@@ -10,7 +10,7 @@ export type Block = {
   sticker?: string
   place?: string
   images?: string[]
-  kind?: 'flight'
+  kind?: 'flight' | 'stay'
   direction?: 'out' | 'back'
   from?: string
   to?: string
@@ -63,7 +63,7 @@ export function blockToEvent(block: Block) {
       colorKey: block.color,
       kind: block.kind ?? '',
       sticker: block.sticker ?? '',
-      imageCount: block.images?.length ?? 0,
+      image: block.images?.[0] ?? '',
     },
   }
 }
@@ -104,4 +104,24 @@ export function flightTitle(flight: Omit<Block, 'id'>): string {
   ]
     .filter(Boolean)
     .join('\n')
+}
+
+const MARK_MS = 30 * 60_000
+
+// 숙박은 여러 날에 걸치므로 표에는 체크인과 체크아웃 시각에 30분짜리 표시만 그린다
+export function stayEvents(stay: Block, labels: {checkIn: string; checkOut: string}) {
+  const shift = (at: string, ms: number) => new Date(Date.parse(`${at}:00Z`) + ms).toISOString().slice(0, 16)
+  const mark = (suffix: string, label: string, start: string, end: string) => ({
+    ...blockToEvent(stay),
+    id: `${stay.id}:${suffix}`,
+    title: `${label} ${stay.text}`,
+    start,
+    end,
+    color: 'var(--color-background-red)',
+    editable: false,
+  })
+  return [
+    mark('in', labels.checkIn, stay.start, shift(stay.start, MARK_MS)),
+    mark('out', labels.checkOut, shift(stay.end, -MARK_MS), stay.end),
+  ]
 }
