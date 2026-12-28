@@ -1,16 +1,17 @@
 import {useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
 import {HStack} from '@astryxdesign/core/HStack'
+import {Text} from '@astryxdesign/core/Text'
 import {TextArea} from '@astryxdesign/core/TextArea'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
-import {BLOCK_COLORS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
+import {BLOCK_COLORS, STICKERS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
 import {Modal} from './Modal'
 import './timetable.css'
 
 type Props = {
   block: Omit<Block, 'id'> & {id?: string}
-  onSave(patch: {text: string; memo: string; color: BlockColor | ''}): void
+  onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string}): void
   onDelete?(): void
   onClose(): void
 }
@@ -19,6 +20,7 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
   const [text, setText] = useState(block.text)
   const [memo, setMemo] = useState(block.memo)
   const [color, setColor] = useState(block.color)
+  const [sticker, setSticker] = useState(block.sticker ?? '')
 
   const title = `${formatDay(block.start.slice(0, 10))} ${formatTime(block.start.slice(11))} ~ ${formatTime(block.end.slice(11))}`
   const canSave = text.trim() !== ''
@@ -51,6 +53,32 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
           />
         ))}
       </div>
+      <VStack gap={1}>
+        <Text type="label">{copy.sticker.label}</Text>
+        <div className="block-colors" role="radiogroup" aria-label={copy.sticker.label}>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={sticker === ''}
+            className="block-color block-color-none"
+            onClick={() => setSticker('')}
+          >
+            {copy.sticker.none}
+          </button>
+          {STICKERS.map(emoji => (
+            <button
+              key={emoji}
+              type="button"
+              role="radio"
+              aria-checked={sticker === emoji}
+              className="block-sticker"
+              onClick={() => setSticker(emoji)}
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+      </VStack>
       <HStack hAlign="between" vAlign="center">
         {onDelete ? <Button variant="destructive" label={copy.block.remove} onClick={onDelete} /> : <span />}
         <HStack gap={2}>
@@ -59,7 +87,7 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
             variant="primary"
             label={copy.block.save}
             isDisabled={!canSave}
-            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color})}
+            onClick={() => canSave && onSave({text: text.trim(), memo: memo.trim(), color, sticker})}
           />
         </HStack>
       </HStack>

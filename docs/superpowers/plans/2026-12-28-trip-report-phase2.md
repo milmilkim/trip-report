@@ -36,9 +36,9 @@
 
 **Files:** `src/lib/time.ts`(+test), `src/components/BlockDialog.tsx`, `src/components/Timetable.tsx`, `src/components/timetable.css`
 
-- [ ] **Step 1:** `STICKERS` 프리셋과 `blockToEvent`의 `sticker` 전달 테스트를 먼저 쓴다.
-- [ ] **Step 2:** 블록 창에 스티커 선택(프리셋과 "스티커 없음")을 넣고 타임테이블 블록 모서리에 표시한다.
-- [ ] **Step 3:** 검사와 화면 확인. 커밋 `feat: 블록 스티커 추가`
+- [x] **Step 1:** `STICKERS` 프리셋과 `blockToEvent`의 `sticker` 전달 테스트를 먼저 쓴다.
+- [x] **Step 2:** 블록 창에 스티커 선택(프리셋과 "스티커 없음")을 넣고 타임테이블 블록 모서리에 표시한다.
+- [x] **Step 3:** 검사와 화면 확인. 커밋 `feat: 블록 스티커 추가`
 
 ### Task 4: 메모 탭
 

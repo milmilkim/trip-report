@@ -42,6 +42,14 @@
   background: var(--color-text-primary);
 }
 
+.tt-sticker {
+  position: absolute;
+  right: 3px;
+  bottom: 1px;
+  font-size: 18px;
+  line-height: 1;
+}
+
 .tt-plain {
   border: 1px solid var(--color-border-emphasized);
 }
@@ -78,6 +86,28 @@
 }
 
 .block-color:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.block-sticker {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-inner);
+  background: none;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.block-sticker[aria-checked='true'] {
+  background: var(--color-background-muted);
+  outline: 2px solid var(--color-text-primary);
+}
+
+.block-sticker:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
 }

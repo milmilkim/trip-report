@@ -39,6 +39,8 @@ describe('blockToEvent', () => {
       color: 'var(--color-background-purple)', contrastColor: 'var(--color-text-primary)' })
     expect(e.extendedProps).toMatchObject({ memo: '', colorKey: 'purple' })
   })
+  it('스티커를 그대로 넘긴다', () =>
+    expect(blockToEvent({ ...base, color: '', sticker: '🍜' }).extendedProps.sticker).toBe('🍜'))
   it('색 없는 블록은 surface 배경', () =>
     expect(blockToEvent({ ...base, color: '' }).color).toBe('var(--color-background-surface)'))
 })
