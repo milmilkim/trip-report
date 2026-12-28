@@ -45,7 +45,7 @@ export function Board({trip}: {trip: Trip}) {
   return (
     <VStack gap={4} maxWidth={640}>
       <VStack gap={3}>
-        <TextArea label={copy.board.text} value={text} onChange={setText} rows={3} width="100%" />
+        <TextArea label={copy.block.text} value={text} onChange={setText} rows={3} width="100%" />
         <ImagePicker trip={trip} images={images} onChange={setImages} onBusy={setBusy} alt={text} />
         <HStack hAlign="end">
           <Button variant="primary" label={copy.board.post} isDisabled={!canPost} onClick={post} />

@@ -9,7 +9,9 @@ import {
 
 const app = initializeApp({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  // 로그인 처리 주소가 앱과 다른 도메인이면 브라우저가 저장소를 나눠서 현재 창 로그인의 결과를 읽지 못한다.
+  // 배포에서는 vercel.json이 /__/auth 를 Firebase로 넘긴다. SDK가 이 주소를 항상 https로 열어서 http인 개발 서버에서는 쓸 수 없다
+  authDomain: import.meta.env.PROD ? location.host : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,

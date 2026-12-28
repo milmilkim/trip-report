@@ -4,6 +4,7 @@ import {
   onAuthStateChanged,
   reauthenticateWithPopup,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   type User,
 } from 'firebase/auth'
@@ -38,7 +39,10 @@ export function AuthProvider({children}: {children: ReactNode}) {
       email: user?.email ?? '',
       loading,
       signIn: async () => {
-        await signInWithPopup(auth, new GoogleAuthProvider())
+        const provider = new GoogleAuthProvider()
+        // 팝업이 막히는 브라우저가 있어서 배포에서는 현재 창으로 로그인한다. 개발 서버는 firebase.ts의 authDomain 설명대로 팝업을 쓴다
+        if (import.meta.env.PROD) await signInWithRedirect(auth, provider)
+        else await signInWithPopup(auth, provider)
       },
       signOut: () => signOut(auth),
     }),
