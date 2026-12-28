@@ -28,8 +28,13 @@ function CreateTripDialog({onClose}: {onClose(): void}) {
 
   async function save() {
     if (!canSave) return
-    const id = await createTrip({title: title.trim(), startDate: range.start, endDate: range.end}, email)
-    navigate(`/t/${id}`)
+    // clickAction이 거부되면 React가 렌더 중에 다시 던져 화면 전체가 내려간다
+    try {
+      const id = await createTrip({title: title.trim(), startDate: range.start, endDate: range.end}, email)
+      navigate(`/t/${id}`)
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   return (

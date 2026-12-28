@@ -17,6 +17,7 @@ import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
+import {changedFields} from '../lib/diff'
 import {dayCount, formatTime, isValidSlotRange} from '../lib/time'
 import {updateTrip, type Trip} from '../lib/trips'
 import {useTrip} from '../lib/useTrip'
@@ -40,7 +41,8 @@ function SettingsForm({trip}: {trip: Trip}) {
   })
   const [slotMinTime, setSlotMinTime] = useState(trip.slotMinTime)
   const [slotMaxTime, setSlotMaxTime] = useState(trip.slotMaxTime)
-  const [members, setMembers] = useState(trip.members)
+  const [removed, setRemoved] = useState<string[]>([])
+  const members = trip.members.filter(member => !removed.includes(member))
 
   const back = () => navigate(`/t/${trip.id}`)
   const canSave =
@@ -49,16 +51,19 @@ function SettingsForm({trip}: {trip: Trip}) {
     dayCount(range.start, range.end) > 0 &&
     isValidSlotRange(slotMinTime, slotMaxTime)
 
-  async function save() {
+  function save() {
     if (!canSave) return
-    await updateTrip(trip.id, {
+    const patch = changedFields(trip, {
       title: title.trim(),
       startDate: range.start,
       endDate: range.end,
       slotMinTime,
       slotMaxTime,
-      members,
     })
+    // 쓰기는 캐시에 바로 반영되고 오프라인에서는 끝나지 않으므로 기다리지 않는다
+    if (Object.keys(patch).length > 0 || removed.length > 0) {
+      updateTrip(trip.id, patch, removed).catch(console.error)
+    }
     back()
   }
 
@@ -105,7 +110,7 @@ function SettingsForm({trip}: {trip: Trip}) {
                     variant="ghost"
                     size="sm"
                     icon={<Icon icon="close" />}
-                    onClick={() => setMembers(members.filter(m => m !== member))}
+                    onClick={() => setRemoved([...removed, member])}
                   />
                 )}
               </HStack>
@@ -114,7 +119,7 @@ function SettingsForm({trip}: {trip: Trip}) {
         </Field>
         <HStack gap={2} hAlign="end">
           <Button label={copy.block.cancel} onClick={back} />
-          <Button variant="primary" label={copy.block.save} isDisabled={!canSave} clickAction={save} />
+          <Button variant="primary" label={copy.block.save} isDisabled={!canSave} onClick={save} />
         </HStack>
         </VStack>
         </Card>

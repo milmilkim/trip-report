@@ -17,8 +17,10 @@ export function useTrip(tripId: string): Trip | null | undefined {
       unsubscribe = subscribeTrip(tripId, setTrip, async () => {
         const joined = canJoin && (await joinTrip(tripId, email))
         if (cancelled) return
-        if (joined) open(false)
-        else setTrip(null)
+        if (!joined) return setTrip(null)
+        // 캐시에 남은 여정으로 먼저 그려진 화면을 내렸다가 다시 올린다. 참여 전에 거부된 블록 구독을 새로 걸기 위해서다
+        setTrip(undefined)
+        open(false)
       })
     }
 

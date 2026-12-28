@@ -19,8 +19,13 @@ function CopyLinkButton() {
   const showToast = useToast()
 
   async function copyLink() {
-    await navigator.clipboard.writeText(location.href)
-    showToast({body: copy.trip.linkCopied, uniqueID: 'link-copied'})
+    // http 주소나 권한 거부로 클립보드를 못 쓰는 경우. clickAction이 거부되면 화면 전체가 내려간다
+    try {
+      await navigator.clipboard.writeText(location.href)
+      showToast({body: copy.trip.linkCopied, uniqueID: 'link-copied'})
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   return <Button label={copy.trip.copyLink} icon={<Icon icon="copy" />} clickAction={copyLink} />

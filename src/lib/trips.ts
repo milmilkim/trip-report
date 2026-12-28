@@ -1,5 +1,6 @@
 import {
   addDoc,
+  arrayRemove,
   arrayUnion,
   collection,
   deleteDoc,
@@ -58,8 +59,16 @@ export async function joinTrip(tripId: string, email: string): Promise<boolean> 
   }
 }
 
-export function updateTrip(tripId: string, patch: Partial<Omit<Trip, 'id'>>): Promise<void> {
-  return updateDoc(tripRef(tripId), patch)
+// members는 통째로 덮어쓰지 않고 뺄 사람만 지운다. 설정 화면을 여는 동안 링크로 들어온 동행이 지워지지 않게 하기 위해서다
+export function updateTrip(
+  tripId: string,
+  patch: Partial<Omit<Trip, 'id' | 'members'>>,
+  removedMembers: string[] = [],
+): Promise<void> {
+  return updateDoc(tripRef(tripId), {
+    ...patch,
+    ...(removedMembers.length > 0 && {members: arrayRemove(...removedMembers)}),
+  })
 }
 
 export function subscribeTrips(email: string, cb: (trips: Trip[]) => void): () => void {
