@@ -73,6 +73,13 @@ export function formatDay(date: string): string {
   return `${d.getUTCMonth() + 1}/${d.getUTCDate()} (${WEEKDAYS[d.getUTCDay()]})`
 }
 
+// 여정 카드는 여러 해의 여정이 섞여 보이므로 연도를 붙인다. 해를 넘기는 여정만 끝 날짜에도 붙인다
+export function formatPeriod(startDate: string, endDate: string): string {
+  const [startYear, endYear] = [startDate.slice(0, 4), endDate.slice(0, 4)]
+  const end = startYear === endYear ? formatDay(endDate) : `${endYear}년 ${formatDay(endDate)}`
+  return `${startYear}년 ${formatDay(startDate)} ~ ${end}`
+}
+
 // 백업한 시각처럼 실제 순간을 가리키는 값은 기기의 시간대로 보인다
 export function formatStamp(iso: string): string {
   const d = new Date(iso)

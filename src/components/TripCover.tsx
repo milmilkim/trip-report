@@ -3,7 +3,7 @@ import {Text} from '@astryxdesign/core/Text'
 import {VStack} from '@astryxdesign/core/VStack'
 import {coverOf} from '../lib/cover'
 import type {Preview} from '../lib/preview'
-import {formatDay} from '../lib/time'
+import {formatPeriod} from '../lib/time'
 import {Members} from './Members'
 
 // 여정 목록 카드와 로그인 전 초대 화면이 같이 쓰는 카드 안쪽
@@ -23,9 +23,7 @@ export function TripCover({preview}: {preview: Preview}) {
         <Heading level={2} maxLines={1} color="inherit">
           {preview.title}
         </Heading>
-        <Text color="inherit">
-          {formatDay(preview.startDate)} ~ {formatDay(preview.endDate)}
-        </Text>
+        <Text color="inherit">{formatPeriod(preview.startDate, preview.endDate)}</Text>
         <Members preview={preview} />
       </VStack>
     </div>
