@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import {useNavigate, useParams} from 'react-router-dom'
 import {Button} from '@astryxdesign/core/Button'
 import {Card} from '@astryxdesign/core/Card'
@@ -20,7 +20,8 @@ import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
 import {changedFields} from '../lib/diff'
 import {BLOCK_COLORS, dayCount, formatTime, isValidSlotRange} from '../lib/time'
-import {updateTrip, type Trip} from '../lib/trips'
+import {recordImage, updateTrip, type Trip} from '../lib/trips'
+import {canUpload, uploadImage} from '../lib/upload'
 import {useTrip} from '../lib/useTrip'
 
 function slotOptions(fromHour: number, toHour: number) {
@@ -44,6 +45,20 @@ function SettingsForm({trip}: {trip: Trip}) {
   const [slotMaxTime, setSlotMaxTime] = useState(trip.slotMaxTime)
   const [removed, setRemoved] = useState<string[]>([])
   const [cover, setCover] = useState(trip.cover ?? '')
+  const [uploading, setUploading] = useState(false)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  // 올리면 여정의 이미지 목록에 기록하고 바로 커버로 고른다
+  function uploadCover(file: File) {
+    setUploading(true)
+    uploadImage(file)
+      .then(image => {
+        recordImage(trip.id, image).catch(console.error)
+        setCover(image.url)
+      })
+      .catch(console.error)
+      .finally(() => setUploading(false))
+  }
   const members = trip.members.filter(member => !removed.includes(member))
 
   const back = () => navigate(`/t/${trip.id}`)
@@ -137,6 +152,23 @@ function SettingsForm({trip}: {trip: Trip}) {
                 <img src={image.url} alt="" />
               </button>
             ))}
+            {uploading && <Spinner />}
+            {canUpload() && (
+              <>
+                <Button label={copy.image.add} size="sm" onClick={() => fileInput.current?.click()} />
+                <input
+                  ref={fileInput}
+                  type="file"
+                  accept="image/*"
+                  hidden
+                  onChange={event => {
+                    const file = event.target.files?.[0]
+                    event.target.value = ''
+                    if (file) uploadCover(file)
+                  }}
+                />
+              </>
+            )}
           </div>
         </Field>
         <Field label={copy.fields.members} inputID="settings-members" isGroupLabel>
