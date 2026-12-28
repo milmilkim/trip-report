@@ -51,6 +51,9 @@ describe('uploadImage', () => {
 
 describe('canUpload', () => {
   it('env 값이 둘 다 있어야 true', () => {
+    // 개발 기기의 .env에 실제 값이 있어도 결과가 같도록 비우고 시작한다
+    vi.stubEnv('VITE_CLOUDINARY_CLOUD_NAME', '')
+    vi.stubEnv('VITE_CLOUDINARY_UPLOAD_PRESET', '')
     expect(canUpload()).toBe(false)
     vi.stubEnv('VITE_CLOUDINARY_CLOUD_NAME', 'demo')
     expect(canUpload()).toBe(false)
