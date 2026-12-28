@@ -1,0 +1,102 @@
+import {
+  addDoc,
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  type FirestoreError,
+} from 'firebase/firestore'
+import {db, TRIPS} from './firebase'
+import type {Block} from './time'
+
+export type Trip = {
+  id: string
+  title: string
+  startDate: string
+  endDate: string
+  slotMinTime: string
+  slotMaxTime: string
+  members: string[]
+}
+
+const tripRef = (tripId: string) => doc(db, TRIPS, tripId)
+const blocksRef = (tripId: string) => collection(db, TRIPS, tripId, 'blocks')
+
+// 다른 동행이 먼저 지운 블록을 고치려 할 때는 조용히 넘어간다
+function ignoreMissing(err: unknown) {
+  if ((err as FirestoreError).code !== 'not-found') throw err
+}
+
+export async function createTrip(
+  input: {title: string; startDate: string; endDate: string},
+  email: string,
+): Promise<string> {
+  const ref = doc(collection(db, TRIPS))
+  await setDoc(ref, {
+    ...input,
+    slotMinTime: '07:00',
+    slotMaxTime: '24:00',
+    members: [email],
+    createdAt: serverTimestamp(),
+  })
+  return ref.id
+}
+
+// 동행이 아니면 여정을 읽을 수 없으므로 읽지 않고 쓰기만 시도한다. 없는 여정이면 규칙에서 거부된다
+export async function joinTrip(tripId: string, email: string): Promise<boolean> {
+  try {
+    await updateDoc(tripRef(tripId), {members: arrayUnion(email)})
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function updateTrip(tripId: string, patch: Partial<Omit<Trip, 'id'>>): Promise<void> {
+  return updateDoc(tripRef(tripId), patch)
+}
+
+export function subscribeTrips(email: string, cb: (trips: Trip[]) => void): () => void {
+  return onSnapshot(
+    query(collection(db, TRIPS), where('members', 'array-contains', email)),
+    snap => {
+      const trips = snap.docs.map(d => ({id: d.id, ...d.data()}) as Trip)
+      cb(trips.sort((a, b) => b.startDate.localeCompare(a.startDate)))
+    },
+    console.error,
+  )
+}
+
+export function subscribeTrip(tripId: string, cb: (trip: Trip | null) => void, onDenied: () => void): () => void {
+  return onSnapshot(
+    tripRef(tripId),
+    snap => cb(snap.exists() ? ({id: snap.id, ...snap.data()} as Trip) : null),
+    err => (err.code === 'permission-denied' ? onDenied() : console.error(err)),
+  )
+}
+
+export function subscribeBlocks(tripId: string, cb: (blocks: Block[]) => void): () => void {
+  return onSnapshot(
+    blocksRef(tripId),
+    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Block)),
+    console.error,
+  )
+}
+
+export async function addBlock(tripId: string, block: Omit<Block, 'id'>): Promise<void> {
+  await addDoc(blocksRef(tripId), block)
+}
+
+export function updateBlock(tripId: string, blockId: string, patch: Partial<Omit<Block, 'id'>>): Promise<void> {
+  return updateDoc(doc(blocksRef(tripId), blockId), patch).catch(ignoreMissing)
+}
+
+export function deleteBlock(tripId: string, blockId: string): Promise<void> {
+  return deleteDoc(doc(blocksRef(tripId), blockId)).catch(ignoreMissing)
+}
