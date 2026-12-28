@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest'
-import {blockToEvent, dayCount, flightEnd, flightTitle, formatDay, formatStamp, formatTime, isValidSlotRange, sameColumn, stayEvents, toLocalString, validRangeEnd} from './time'
+import {blockToEvent, dayCount, flightEnd, flightTitle, formatDay, formatPeriod, formatStamp, formatTime, isValidSlotRange, sameColumn, stayEvents, toLocalString, validRangeEnd} from './time'
 
 describe('dayCount', () => {
   it('양 끝 날짜를 포함해서 센다', () => expect(dayCount('2027-02-03', '2027-02-07')).toBe(5))
@@ -46,6 +46,12 @@ describe('blockToEvent', () => {
 })
 describe('formatDay', () => {
   it('월/일 (요일)', () => expect(formatDay('2027-02-03')).toBe('2/3 (수)'))
+})
+describe('formatPeriod', () => {
+  it('같은 해면 연도를 앞에 한 번만 붙인다', () =>
+    expect(formatPeriod('2027-02-13', '2027-02-16')).toBe('2027년 2/13 (토) ~ 2/16 (화)'))
+  it('해를 넘기면 끝 날짜에도 연도를 붙인다', () =>
+    expect(formatPeriod('2026-12-30', '2027-01-02')).toBe('2026년 12/30 (수) ~ 2027년 1/2 (토)'))
 })
 describe('formatTime', () => {
   it('시의 앞자리 0을 뗀다', () => expect(formatTime('07:00')).toBe('7:00'))
