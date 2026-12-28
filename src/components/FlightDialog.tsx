@@ -11,14 +11,16 @@ import {TimeInput, type ISOTimeString} from '@astryxdesign/core/TimeInput'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {flightEnd, formatDay, type Block} from '../lib/time'
-import {addBlock, deleteBlock, updateBlock} from '../lib/trips'
+import {addBlock, deleteBlock, updateBlock, type Trip} from '../lib/trips'
+import {ImagePicker} from './ImagePicker'
 import {Modal} from './Modal'
 
-type Props = {tripId: string; defaultDate: string; flight?: Block; onClose(): void}
+type Props = {trip: Trip; flight?: Block; onClose(): void}
 
-export function FlightDialog({tripId, defaultDate, flight, onClose}: Props) {
+export function FlightDialog({trip, flight, onClose}: Props) {
+  const tripId = trip.id
   const [direction, setDirection] = useState(flight?.direction ?? 'out')
-  const [date, setDate] = useState(flight?.start.slice(0, 10) ?? defaultDate)
+  const [date, setDate] = useState(flight?.start.slice(0, 10) ?? trip.startDate)
   const [depart, setDepart] = useState(flight?.start.slice(11) ?? '')
   const [arrive, setArrive] = useState(flight?.end.slice(11) ?? '')
   const [from, setFrom] = useState(flight?.from ?? '')
@@ -26,8 +28,10 @@ export function FlightDialog({tripId, defaultDate, flight, onClose}: Props) {
   const [airline, setAirline] = useState(flight?.airline ?? '')
   const [flightNo, setFlightNo] = useState(flight?.flightNo ?? '')
   const [memo, setMemo] = useState(flight?.memo ?? '')
+  const [images, setImages] = useState(flight?.images ?? [])
+  const [busy, setBusy] = useState(false)
 
-  const canSave = date !== '' && depart !== '' && arrive !== '' && depart !== arrive
+  const canSave = date !== '' && depart !== '' && arrive !== '' && depart !== arrive && !busy
   const time = (value: ISOTimeString | undefined) => value?.slice(0, 5) ?? ''
 
   function save() {
@@ -44,6 +48,7 @@ export function FlightDialog({tripId, defaultDate, flight, onClose}: Props) {
       to: to.trim(),
       airline: airline.trim(),
       flightNo: flightNo.trim(),
+      images,
     }
     const write = flight ? updateBlock(tripId, flight.id, data) : addBlock(tripId, data)
     write.catch(console.error)
@@ -99,6 +104,7 @@ export function FlightDialog({tripId, defaultDate, flight, onClose}: Props) {
           <TextInput label={copy.flight.flightNo} value={flightNo} onChange={setFlightNo} width="100%" />
         </Grid>
         <TextArea label={copy.block.memo} value={memo} onChange={setMemo} rows={2} width="100%" />
+        <ImagePicker trip={trip} images={images} onChange={setImages} onBusy={setBusy} alt={copy.trip.tabFlights} />
         <HStack hAlign="between" vAlign="center">
           {flight ? <Button variant="destructive" label={copy.block.remove} onClick={remove} /> : <span />}
           <HStack gap={2}>
