@@ -128,6 +128,7 @@ export function Timetable({trip}: {trip: Trip}) {
       )}
       {draft && draft.kind !== 'flight' && (
         <BlockDialog
+          trip={trip}
           key={draft.id ?? draft.start}
           block={draft}
           onSave={save}

@@ -3,7 +3,6 @@ import {Button} from '@astryxdesign/core/Button'
 import {HStack} from '@astryxdesign/core/HStack'
 import {Icon} from '@astryxdesign/core/Icon'
 import {IconButton} from '@astryxdesign/core/IconButton'
-import {Lightbox} from '@astryxdesign/core/Lightbox'
 import {Spinner} from '@astryxdesign/core/Spinner'
 import {Text} from '@astryxdesign/core/Text'
 import {TextArea} from '@astryxdesign/core/TextArea'
@@ -11,25 +10,26 @@ import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
 import {STICKERS, stickerUrl} from '../lib/stickers'
 import {BLOCK_COLORS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
+import {deleteImage, recordImage, type Trip} from '../lib/trips'
 import {canUpload, uploadImage} from '../lib/upload'
 import {Modal} from './Modal'
 import './timetable.css'
 
 type Props = {
+  trip: Trip
   block: Omit<Block, 'id'> & {id?: string}
   onSave(patch: {text: string; memo: string; color: BlockColor | ''; sticker: string; images: string[]}): void
   onDelete?(): void
   onClose(): void
 }
 
-export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
+export function BlockDialog({trip, block, onSave, onDelete, onClose}: Props) {
   const [text, setText] = useState(block.text)
   const [memo, setMemo] = useState(block.memo)
   const [color, setColor] = useState(block.color)
   const [sticker, setSticker] = useState(block.sticker ?? '')
   const [images, setImages] = useState(block.images ?? [])
   const [uploading, setUploading] = useState(0)
-  const [zoomed, setZoomed] = useState<number | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
   function attach(files: Iterable<File>) {
@@ -37,7 +37,10 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
       if (!file.type.startsWith('image/')) continue
       setUploading(count => count + 1)
       uploadImage(file)
-        .then(url => setImages(current => [...current, url]))
+        .then(image => {
+          recordImage(trip.id, image).catch(console.error)
+          setImages(current => [...current, image.url])
+        })
         .catch(console.error)
         .finally(() => setUploading(count => count - 1))
     }
@@ -106,16 +109,29 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
         <VStack gap={1}>
           <Text type="label">{copy.image.label}</Text>
           <div className="block-images">
-            {images.map((url, index) => (
-              <div key={url} className="block-image">
-                <button type="button" className="block-image-open" onClick={() => setZoomed(index)}>
-                  <img src={url} alt={text} />
+            {[...(trip.images ?? [])].reverse().map(image => (
+              <div key={image.url} className="block-image">
+                {/* 누르면 이 블록에 붙이거나 뗀다. 붙은 이미지는 테두리로 표시한다 */}
+                <button
+                  type="button"
+                  className="block-image-open"
+                  aria-pressed={images.includes(image.url)}
+                  onClick={() =>
+                    setImages(
+                      images.includes(image.url) ? images.filter(url => url !== image.url) : [...images, image.url],
+                    )
+                  }
+                >
+                  <img src={image.url} alt={text} />
                 </button>
                 <IconButton
                   label={copy.block.remove}
                   size="sm"
                   icon={<Icon icon="close" />}
-                  onClick={() => setImages(images.filter(image => image !== url))}
+                  onClick={() => {
+                    deleteImage(trip.id, image).catch(console.error)
+                    setImages(images.filter(url => url !== image.url))
+                  }}
                 />
               </div>
             ))}
@@ -154,15 +170,6 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
     <Modal title={title} onClose={onClose}>
       {/* 이미지는 창 어디에서든 붙여넣기로 첨부한다. 업로드 설정(env)이 없으면 받지 않는다 */}
       <div onPaste={event => canUpload() && attach(event.clipboardData.files)}>{body}</div>
-      {zoomed !== null && (
-        <Lightbox
-          isOpen
-          onOpenChange={isOpen => !isOpen && setZoomed(null)}
-          media={images.map(src => ({src, alt: text}))}
-          defaultIndex={zoomed}
-          hasZoom
-        />
-      )}
     </Modal>
   )
 }

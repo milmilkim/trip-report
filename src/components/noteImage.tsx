@@ -2,13 +2,15 @@ import {useEffect, type JSX} from 'react'
 import {useLexicalComposerContext} from '@lexical/react/LexicalComposerContext'
 import {
   $insertNodes,
+  $nodesOfType,
   COMMAND_PRIORITY_HIGH,
   DecoratorNode,
   PASTE_COMMAND,
+  type LexicalEditor,
   type NodeKey,
   type SerializedLexicalNode,
 } from 'lexical'
-import {canUpload, uploadImage} from '../lib/upload'
+import {canUpload, uploadImage, type UploadedImage} from '../lib/upload'
 import './timetable.css'
 
 type SerializedImageNode = SerializedLexicalNode & {src: string}
@@ -52,7 +54,7 @@ export class ImageNode extends DecoratorNode<JSX.Element> {
   }
 }
 
-export function ImagePastePlugin() {
+export function ImagePastePlugin({onUploaded}: {onUploaded(image: UploadedImage): void}) {
   const [editor] = useLexicalComposerContext()
 
   useEffect(
@@ -66,15 +68,26 @@ export function ImagePastePlugin() {
           event.preventDefault()
           for (const image of images) {
             uploadImage(image)
-              .then(src => editor.update(() => $insertNodes([new ImageNode(src)])))
+              .then(image => {
+                onUploaded(image)
+                editor.update(() => $insertNodes([new ImageNode(image.url)]))
+              })
               .catch(console.error)
           }
           return true
         },
         COMMAND_PRIORITY_HIGH,
       ),
-    [editor],
+    [editor, onUploaded],
   )
 
   return null
+}
+
+// 목록에서 지운 이미지를 본문에서도 뺀다
+// oxlint-disable-next-line react/only-export-components
+export function removeImageNodes(editor: LexicalEditor, src: string) {
+  editor.update(() => {
+    for (const node of $nodesOfType(ImageNode)) if (node.__src === src) node.remove()
+  })
 }

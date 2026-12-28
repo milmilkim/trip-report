@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   query,
   serverTimestamp,
@@ -27,7 +28,10 @@ export type Trip = {
   slotMinTime: string
   slotMaxTime: string
   members: string[]
+  images?: TripImage[]
 }
+
+export type TripImage = {url: string; publicId: string; at: string}
 
 const tripRef = (tripId: string) => doc(db, TRIPS, tripId)
 const blocksRef = (tripId: string) => collection(db, TRIPS, tripId, 'blocks')
@@ -138,4 +142,16 @@ export function updateNote(tripId: string, noteId: string, patch: {title?: strin
 
 export function deleteNote(tripId: string, noteId: string): Promise<void> {
   return deleteDoc(doc(notesRef(tripId), noteId)).catch(ignoreMissing)
+}
+
+// ponytail: 올린 이미지 기록을 여정 문서의 배열에 둔다(규칙 추가 없이 동행이 쓸 수 있음). 문서 1MiB 한도라 수천 장이 되면 하위 컬렉션으로 옮긴다
+export function recordImage(tripId: string, image: {url: string; publicId: string}): Promise<void> {
+  return updateDoc(tripRef(tripId), {images: arrayUnion({...image, at: new Date().toISOString()})})
+}
+
+// 앱 목록과 블록에서만 뺀다. Cloudinary의 파일은 서명이 있어야 지울 수 있어 그대로 남는다 (사용자 결정)
+export async function deleteImage(tripId: string, image: TripImage): Promise<void> {
+  await updateDoc(tripRef(tripId), {images: arrayRemove(image)})
+  const using = await getDocs(query(blocksRef(tripId), where('images', 'array-contains', image.url)))
+  await Promise.all(using.docs.map(block => updateDoc(block.ref, {images: arrayRemove(image.url)})))
 }

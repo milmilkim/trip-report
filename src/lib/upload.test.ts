@@ -21,9 +21,15 @@ afterEach(() => {
 })
 
 describe('uploadImage', () => {
-  it('프리셋과 파일을 Cloudinary 업로드 주소로 보내고 secure_url을 돌려준다', async () => {
-    const fetchMock = stub({ok: true, body: {secure_url: 'https://res.cloudinary.com/demo/image/upload/x.png'}})
-    await expect(uploadImage(png())).resolves.toBe('https://res.cloudinary.com/demo/image/upload/x.png')
+  it('프리셋과 파일을 Cloudinary 업로드 주소로 보내고 주소와 public_id를 돌려준다', async () => {
+    const fetchMock = stub({
+      ok: true,
+      body: {secure_url: 'https://res.cloudinary.com/demo/image/upload/x.png', public_id: 'x', bytes: 10},
+    })
+    await expect(uploadImage(png())).resolves.toEqual({
+      url: 'https://res.cloudinary.com/demo/image/upload/x.png',
+      publicId: 'x',
+    })
     const [url, init] = fetchMock.mock.calls[0]
     expect(url).toBe('https://api.cloudinary.com/v1_1/demo/image/upload')
     expect(init.method).toBe('POST')

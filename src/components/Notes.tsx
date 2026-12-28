@@ -1,20 +1,29 @@
-import {useEffect, useRef, useState} from 'react'
+import {useCallback, useEffect, useRef, useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
 import {Card} from '@astryxdesign/core/Card'
 import {Center} from '@astryxdesign/core/Center'
 import {EmptyState} from '@astryxdesign/core/EmptyState'
 import {HStack} from '@astryxdesign/core/HStack'
 import {Tab, TabList} from '@astryxdesign/core/TabList'
+import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
 import {VStack} from '@astryxdesign/core/VStack'
-import {RichTextEditor, RichTextEditorToolbar} from '@astryxdesign/richtext'
+import {RichTextEditor, RichTextEditorToolbar, type RichTextEditorRef} from '@astryxdesign/richtext'
 import {copy} from '../copy'
-import {ImageNode, ImagePastePlugin} from './noteImage'
-import {addNote, deleteNote, subscribeNotes, updateNote, type Note, type Trip} from '../lib/trips'
+import {canUpload, type UploadedImage} from '../lib/upload'
+import {ImageShelf} from './ImageShelf'
+import {ImageNode, ImagePastePlugin, removeImageNodes} from './noteImage'
+import {addNote, deleteNote, recordImage, subscribeNotes, updateNote, type Note, type Trip} from '../lib/trips'
 
 const SAVE_DELAY_MS = 800
 
-function NoteEditor({tripId, note}: {tripId: string; note: Note}) {
+function NoteEditor({trip, note}: {trip: Trip; note: Note}) {
+  const tripId = trip.id
+  const editorRef = useRef<RichTextEditorRef>(null)
+  const onUploaded = useCallback(
+    (image: UploadedImage) => void recordImage(tripId, image).catch(console.error),
+    [tripId],
+  )
   const [title, setTitle] = useState(note.title)
   const pending = useRef<{title?: string; content?: string} | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
@@ -52,16 +61,29 @@ function NoteEditor({tripId, note}: {tripId: string; note: Note}) {
           width="100%"
         />
         <RichTextEditor
+          ref={editorRef}
           label={copy.trip.tabNotes}
           isLabelHidden
           defaultValue={note.content || undefined}
           toolbar={<RichTextEditorToolbar />}
           nodes={[ImageNode]}
-          plugins={{image: <ImagePastePlugin />}}
+          plugins={{image: <ImagePastePlugin onUploaded={onUploaded} />}}
           minHeight={320}
           width="100%"
           onChange={state => schedule({content: JSON.stringify(state.toJSON())})}
         />
+        {canUpload() && (
+          <VStack gap={1}>
+            <Text type="label">{copy.image.label}</Text>
+            <ImageShelf
+              trip={trip}
+              onDeleted={image => {
+                const editor = editorRef.current?.getEditor()
+                if (editor) removeImageNodes(editor, image.url)
+              }}
+            />
+          </VStack>
+        )}
         <HStack>
           <Button
             variant="destructive"
@@ -105,7 +127,7 @@ export function Notes({trip}: {trip: Trip}) {
         </TabList>
         {addButton}
       </HStack>
-      <NoteEditor key={selected.id} tripId={trip.id} note={selected} />
+      <NoteEditor key={selected.id} trip={trip} note={selected} />
     </VStack>
   )
 }

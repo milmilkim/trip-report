@@ -12,7 +12,9 @@ export function canUpload(): boolean {
 }
 
 // 서명 없는 업로드. 형식: https://cloudinary.com/documentation/upload_images#unsigned_upload
-export async function uploadImage(file: File): Promise<string> {
+export type UploadedImage = {url: string; publicId: string}
+
+export async function uploadImage(file: File): Promise<UploadedImage> {
   const {cloud, preset} = env()
   if (!cloud || !preset) throw new Error('Cloudinary env is not set')
   if (!file.type.startsWith('image/')) throw new Error('Not an image')
@@ -24,5 +26,6 @@ export async function uploadImage(file: File): Promise<string> {
   const response = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {method: 'POST', body})
   const json = await response.json()
   if (!response.ok) throw new Error(json.error?.message ?? `Upload failed (${response.status})`)
-  return json.secure_url
+  // public_id는 나중에 Cloudinary에서 파일을 찾아 지울 때 필요하다
+  return {url: json.secure_url, publicId: json.public_id}
 }

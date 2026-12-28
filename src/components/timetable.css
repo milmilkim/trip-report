@@ -165,3 +165,8 @@
   max-width: 100%;
   border-radius: var(--radius-inner);
 }
+
+.block-image-open[aria-pressed='true'] {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 1px;
+}
