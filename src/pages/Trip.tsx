@@ -16,6 +16,7 @@ import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
 import {Timetable} from '../components/Timetable'
 import {copy} from '../copy'
+import {previewOf} from '../lib/preview'
 import {formatDay} from '../lib/time'
 import {useTrip} from '../lib/useTrip'
 
@@ -66,7 +67,7 @@ export function Trip() {
                 {formatDay(trip.startDate)} ~ {formatDay(trip.endDate)}
               </Text>
               <Text color="secondary">{copy.trip.memberCount(trip.members.length)}</Text>
-              <Members trip={trip} />
+              <Members preview={previewOf(trip)} />
             </HStack>
           </VStack>
           <HStack gap={2}>

@@ -28,5 +28,13 @@ service cloud.firestore {
         allow read, write: if isTripMember(tid);
       }
     }
+
+    // 로그인 전 초대 화면에 보일 요약(이름, 기간, 커버, 동행 이름과 사진). 이메일과 일정은 넣지 않는다.
+    // 여정 주소를 아는 사람만 한 건을 읽을 수 있고 목록 조회는 막는다
+    match /trip_previews/{tid} {
+      allow get: if true;
+      allow list: if false;
+      allow write: if isTripMember(tid);
+    }
   }
 }

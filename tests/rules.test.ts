@@ -93,4 +93,21 @@ describe('trip_ 규칙', () => {
     await assertSucceeds(updateDoc(doc(alice, N1), {title: 'm'}))
     await assertSucceeds(deleteDoc(doc(alice, N1)))
   })
+  describe('초대 미리보기 (trip_previews)', () => {
+    const P1 = 'trip_previews/t1'
+    const preview = {title: 't', startDate: '2027-02-03', endDate: '2027-02-07', cover: '', memberCount: 1, people: []}
+    it('로그인하지 않아도 주소를 알면 한 건을 읽는다', async () => {
+      await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(), P1), preview))
+      await assertSucceeds(getDoc(doc(env.unauthenticatedContext().firestore(), P1)))
+    })
+    it('목록으로는 읽지 못한다', async () => {
+      await assertFails(getDocs(collection(env.unauthenticatedContext().firestore(), 'trip_previews')))
+      await assertFails(getDocs(collection(as('alice'), 'trip_previews')))
+    })
+    it('그 여정의 동행만 쓴다', async () => {
+      await assertSucceeds(setDoc(doc(as('alice'), P1), preview))
+      await assertFails(setDoc(doc(as('bob'), P1), preview))
+      await assertFails(setDoc(doc(env.unauthenticatedContext().firestore(), P1), preview))
+    })
+  })
 })

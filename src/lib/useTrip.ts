@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react'
 import {useAuth} from './auth'
-import {joinTrip, saveProfile, subscribeTrip, type Trip} from './trips'
+import {previewOf} from './preview'
+import {joinTrip, savePreview, saveProfile, subscribeTrip, type Trip} from './trips'
 
 // undefined는 여는 중, null은 없는 여정
 export function useTrip(tripId: string): Trip | null | undefined {
@@ -41,6 +42,13 @@ export function useTrip(tripId: string): Trip | null | undefined {
   useEffect(() => {
     if (uid && isMember && isStale) saveProfile(tripId, uid, {email, name, photo}).catch(console.error)
   }, [tripId, uid, email, name, photo, isMember, isStale])
+
+  // 로그인 전 초대 화면에 보일 요약을 여정이 바뀔 때마다 다시 적는다
+  // ponytail: 동행이 여정을 열 때마다 한 번 쓴다. 쓰기 수가 문제 되면 바뀐 경우에만 쓰도록 비교를 넣는다
+  const previewJson = trip && isMember ? JSON.stringify(previewOf(trip)) : ''
+  useEffect(() => {
+    if (previewJson) savePreview(tripId, JSON.parse(previewJson)).catch(console.error)
+  }, [tripId, previewJson])
 
   return trip && trip.id !== tripId ? undefined : trip
 }

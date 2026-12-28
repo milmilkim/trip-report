@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  getDoc,
   getDocs,
   onSnapshot,
   query,
@@ -16,6 +17,7 @@ import {
   type Timestamp,
 } from 'firebase/firestore'
 import {db, TRIPS} from './firebase'
+import type {Preview} from './preview'
 import type {Block} from './time'
 
 export type Note = {id: string; title: string; content: string; createdAt?: Timestamp | null}
@@ -163,4 +165,21 @@ export async function deleteImage(tripId: string, image: TripImage): Promise<voi
 
 export function saveProfile(tripId: string, uid: string, profile: Profile): Promise<void> {
   return updateDoc(tripRef(tripId), {[`profiles.${uid}`]: profile})
+}
+
+const previewRef = (tripId: string) => doc(db, 'trip_previews', tripId)
+
+export function savePreview(tripId: string, preview: Preview): Promise<void> {
+  return setDoc(previewRef(tripId), preview)
+}
+
+// 로그인 전에도 읽힌다. 없거나 규칙이 아직 배포되지 않았으면 null
+export async function getPreview(tripId: string): Promise<Preview | null> {
+  try {
+    const snap = await getDoc(previewRef(tripId))
+    return snap.exists() ? (snap.data() as Preview) : null
+  } catch (err) {
+    console.error(err)
+    return null
+  }
 }
