@@ -120,8 +120,7 @@ export function Timetable({trip}: {trip: Trip}) {
       />
       {draft?.kind === 'flight' && draft.id && (
         <FlightDialog
-          tripId={trip.id}
-          defaultDate={trip.startDate}
+          trip={trip}
           flight={{...draft, id: draft.id}}
           onClose={() => setDraft(null)}
         />
