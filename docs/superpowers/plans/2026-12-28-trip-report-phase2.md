@@ -47,15 +47,15 @@
 - [x] **Step 1:** `notes` 하위 컬렉션 규칙 테스트(동행만 읽고 씀, 동행이 아니면 거부)를 먼저 쓰고 실패를 확인한다.
 - [x] **Step 2:** `firestore.rules`에 `match /notes/{nid}` 를 더한다. 규칙 테스트 통과.
 - [x] **Step 3:** `@astryxdesign/richtext`를 설치하고 `trips.ts`에 메모 구독, 추가, 수정, 삭제를 더한다.
-- [ ] **Step 4:** `Notes`(문서 목록, 이름, 에디터, 입력이 멈추면 저장)를 만들고 메모 탭에 넣는다. 새로 필요한 문구는 확정분만 쓴다.
-- [ ] **Step 5:** 검사와 화면 확인(쓴 내용이 새로고침 뒤에도 남음). 커밋 `feat: 메모 탭 추가`
+- [x] **Step 4:** `Notes`(문서 목록, 이름, 에디터, 입력이 멈추면 저장)를 만들고 메모 탭에 넣는다. 새로 필요한 문구는 확정분만 쓴다.
+- [x] **Step 5:** 검사와 화면 확인(쓴 내용이 새로고침 뒤에도 남음). 커밋 `feat: 메모 탭 추가`
 
 ### Task 5: 이미지 첨부
 
 **Files:** `src/lib/upload.ts`, `.env.example`, `src/components/BlockDialog.tsx`, `src/components/Timetable.tsx`, `src/components/Notes.tsx`
 
 - [x] **Step 1:** Cloudinary 공식 문서로 서명 없는 업로드 형식을 확인하고 `uploadImage(file)`을 만든다. `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_UPLOAD_PRESET` 이 없으면 이미지 화면을 띄우지 않는다.
-- [ ] **Step 2:** 블록 창에 붙여넣기와 파일 선택으로 `images`를 더하고, 이미지가 있는 블록에 표시를 붙인다. 문구는 확정된 뒤에 넣는다.
+- [x] **Step 2:** 블록 창에 붙여넣기와 파일 선택으로 `images`를 더하고, 이미지가 있는 블록에 표시를 붙인다. 문구는 확정된 뒤에 넣는다.
 - [x] **Step 3:** 메모 에디터에 같은 업로드 함수를 연결한다.
 - [ ] **Step 4:** 실제 업로드 확인(사용자의 Cloudinary 값이 온 뒤). 커밋 `feat: 이미지 첨부 추가`
 

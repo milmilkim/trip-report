@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import {Button} from '@astryxdesign/core/Button'
 import {HStack} from '@astryxdesign/core/HStack'
 import {Icon} from '@astryxdesign/core/Icon'
@@ -9,7 +9,8 @@ import {Text} from '@astryxdesign/core/Text'
 import {TextArea} from '@astryxdesign/core/TextArea'
 import {VStack} from '@astryxdesign/core/VStack'
 import {copy} from '../copy'
-import {BLOCK_COLORS, STICKERS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
+import {STICKERS, stickerUrl} from '../lib/stickers'
+import {BLOCK_COLORS, formatDay, formatTime, type Block, type BlockColor} from '../lib/time'
 import {canUpload, uploadImage} from '../lib/upload'
 import {Modal} from './Modal'
 import './timetable.css'
@@ -29,6 +30,7 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
   const [images, setImages] = useState(block.images ?? [])
   const [uploading, setUploading] = useState(0)
   const [zoomed, setZoomed] = useState<number | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
 
   function attach(files: Iterable<File>) {
     for (const file of files) {
@@ -84,37 +86,54 @@ export function BlockDialog({block, onSave, onDelete, onClose}: Props) {
           >
             {copy.sticker.none}
           </button>
-          {STICKERS.map(emoji => (
+          {/* 스티커 이름 문구가 없어 접근성 이름은 파일 이름이다 */}
+          {STICKERS.map(key => (
             <button
-              key={emoji}
+              key={key}
               type="button"
               role="radio"
-              aria-checked={sticker === emoji}
+              aria-checked={sticker === key}
+              aria-label={key}
               className="block-sticker"
-              onClick={() => setSticker(emoji)}
+              onClick={() => setSticker(key)}
             >
-              {emoji}
+              <img src={stickerUrl(key)} alt="" />
             </button>
           ))}
         </div>
       </VStack>
-      {(images.length > 0 || uploading > 0) && (
-        <div className="block-images">
-          {images.map((url, index) => (
-            <div key={url} className="block-image">
-              <button type="button" className="block-image-open" onClick={() => setZoomed(index)}>
-                <img src={url} alt={text} />
-              </button>
-              <IconButton
-                label={copy.block.remove}
-                size="sm"
-                icon={<Icon icon="close" />}
-                onClick={() => setImages(images.filter(image => image !== url))}
-              />
-            </div>
-          ))}
-          {uploading > 0 && <Spinner />}
-        </div>
+      {canUpload() && (
+        <VStack gap={1}>
+          <Text type="label">{copy.image.label}</Text>
+          <div className="block-images">
+            {images.map((url, index) => (
+              <div key={url} className="block-image">
+                <button type="button" className="block-image-open" onClick={() => setZoomed(index)}>
+                  <img src={url} alt={text} />
+                </button>
+                <IconButton
+                  label={copy.block.remove}
+                  size="sm"
+                  icon={<Icon icon="close" />}
+                  onClick={() => setImages(images.filter(image => image !== url))}
+                />
+              </div>
+            ))}
+            {uploading > 0 && <Spinner />}
+            <Button label={copy.image.add} size="sm" onClick={() => fileInput.current?.click()} />
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              onChange={event => {
+                attach(event.target.files ?? [])
+                event.target.value = ''
+              }}
+            />
+          </div>
+        </VStack>
       )}
       <HStack hAlign="between" vAlign="center">
         {onDelete ? <Button variant="destructive" label={copy.block.remove} onClick={onDelete} /> : <span />}

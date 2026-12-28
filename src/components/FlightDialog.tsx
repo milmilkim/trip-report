@@ -58,9 +58,8 @@ export function FlightDialog({tripId, defaultDate, flight, onClose}: Props) {
   return (
     <Modal title={flight ? formatDay(date) : copy.flight.add} onClose={onClose}>
       <VStack gap={4}>
-        {/* 묶음 이름 문구가 확정되지 않아 접근성 이름은 두 선택지를 이어 붙인다 */}
         <SegmentedControl
-          label={`${copy.flight.out}, ${copy.flight.back}`}
+          label={copy.flight.direction}
           value={direction}
           onChange={value => setDirection(value as 'out' | 'back')}
           layout="fill"

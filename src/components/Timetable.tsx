@@ -18,10 +18,18 @@ import {
   validRangeEnd,
   type Block,
 } from '../lib/time'
+import {stickerUrl} from '../lib/stickers'
 import {addBlock, deleteBlock, subscribeBlocks, updateBlock, type Trip} from '../lib/trips'
 import {useIsWide} from '../lib/useIsWide'
 import {BlockDialog} from './BlockDialog'
 import {FlightDialog} from './FlightDialog'
+
+// 프리셋에 없는 값은 SVG로 바꾸기 전에 저장된 이모지 글자라서 글자 그대로 보인다
+function Sticker({value}: {value: string}) {
+  if (!value) return null
+  const url = stickerUrl(value)
+  return url ? <img className="tt-sticker" src={url} alt="" /> : <span className="tt-sticker">{value}</span>
+}
 
 type Draft = Omit<Block, 'id'> & {id?: string}
 
@@ -95,7 +103,7 @@ export function Timetable({trip}: {trip: Trip}) {
               .join(' ')}
           >
             {info.event.title}
-            {info.event.extendedProps.sticker && <span className="tt-sticker">{info.event.extendedProps.sticker}</span>}
+            <Sticker value={info.event.extendedProps.sticker} />
           </div>
         )}
         select={info => {

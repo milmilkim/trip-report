@@ -1,6 +1,5 @@
 export const BLOCK_COLORS = ['purple', 'blue', 'orange', 'green', 'pink', 'yellow', 'teal', 'gray'] as const
 export type BlockColor = (typeof BLOCK_COLORS)[number]
-export const STICKERS = ['✈️', '🚃', '🚌', '🚕', '🏨', '♨️', '🍜', '🍣', '🍺', '☕', '🛍️', '📷', '🎢', '⛄', '🎫', '💤']
 export type Block = {
   id: string
   start: string

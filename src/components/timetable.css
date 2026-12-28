@@ -57,9 +57,12 @@
 .tt-sticker {
   position: absolute;
   right: 3px;
-  bottom: 1px;
+  bottom: 2px;
+  width: 22px;
+  height: 22px;
   font-size: 18px;
-  line-height: 1;
+  line-height: 22px;
+  text-align: center;
 }
 
 .tt-plain {
@@ -109,9 +112,14 @@
   border: 0;
   border-radius: var(--radius-inner);
   background: none;
-  font-size: 18px;
-  line-height: 1;
   cursor: pointer;
+}
+
+.block-sticker img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: auto;
 }
 
 .block-sticker[aria-checked='true'] {
