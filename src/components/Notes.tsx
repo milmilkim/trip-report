@@ -29,6 +29,7 @@ import {canUpload, uploadImage, type UploadedImage} from '../lib/upload'
 import {ImageShelf} from './ImageShelf'
 import {PlaceField, PlaceLink} from './PlaceField'
 import {ImageNode, ImagePastePlugin, insertImage, removeImageNodes} from './noteImage'
+import {useConfirmDelete} from './useConfirmDelete'
 
 const SAVE_DELAY_MS = 800
 
@@ -41,6 +42,7 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
   const fileInput = useRef<HTMLInputElement>(null)
   const pending = useRef<{title?: string; content?: string; place?: string} | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const {confirmDelete, confirmElement} = useConfirmDelete()
 
   const noteImages = useRef(note.images ?? [])
   useEffect(() => {
@@ -96,13 +98,16 @@ function NoteEditor({trip, note, onBack}: {trip: Trip; note: Note; onBack(): voi
         <Button
           variant="destructive"
           label={copy.block.remove}
-          onClick={() => {
-            pending.current = null
-            deleteNote(tripId, note.id).catch(console.error)
-            onBack()
-          }}
+          onClick={() =>
+            confirmDelete(() => {
+              pending.current = null
+              deleteNote(tripId, note.id).catch(console.error)
+              onBack()
+            })
+          }
         />
       </HStack>
+      {confirmElement}
       <Card padding={4}>
         <VStack gap={3}>
           <TextInput

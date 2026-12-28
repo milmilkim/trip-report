@@ -11,6 +11,7 @@ import {Tab, TabList} from '@astryxdesign/core/TabList'
 import {Text} from '@astryxdesign/core/Text'
 import {useToast} from '@astryxdesign/core/Toast'
 import {VStack} from '@astryxdesign/core/VStack'
+import {Board} from '../components/Board'
 import {Flights} from '../components/Flights'
 import {Members} from '../components/Members'
 import {Notes} from '../components/Notes'
@@ -85,6 +86,7 @@ export function Trip() {
           <Tab value="stays" label={copy.trip.tabStays} />
           <Tab value="notes" label={copy.trip.tabNotes} />
           <Tab value="polls" label={copy.trip.tabPolls} />
+          <Tab value="board" label={copy.board.tab} />
         </TabList>
       </VStack>
       <VStack paddingInline={5}>
@@ -93,6 +95,7 @@ export function Trip() {
         {tab === 'stays' && <Stays trip={trip} />}
         {tab === 'notes' && <Notes trip={trip} />}
         {tab === 'polls' && <Polls trip={trip} />}
+        {tab === 'board' && <Board trip={trip} />}
       </VStack>
     </VStack>
   )

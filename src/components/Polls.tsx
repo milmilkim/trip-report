@@ -1,6 +1,4 @@
 import {useEffect, useState} from 'react'
-import {Avatar} from '@astryxdesign/core/Avatar'
-import {AvatarGroup} from '@astryxdesign/core/AvatarGroup'
 import {Button} from '@astryxdesign/core/Button'
 import {Card} from '@astryxdesign/core/Card'
 import {HStack} from '@astryxdesign/core/HStack'
@@ -8,111 +6,93 @@ import {Icon} from '@astryxdesign/core/Icon'
 import {IconButton} from '@astryxdesign/core/IconButton'
 import {Text} from '@astryxdesign/core/Text'
 import {TextInput} from '@astryxdesign/core/TextInput'
+import {ToggleButton} from '@astryxdesign/core/ToggleButton'
 import {VStack} from '@astryxdesign/core/VStack'
-import thumbsDown from '../assets/icons/thumbs-down.svg'
-import thumbsUp from '../assets/icons/thumbs-up.svg'
 import {copy} from '../copy'
 import {useAuth} from '../lib/auth'
-import {addPoll, deletePoll, subscribePolls, votePoll, type Poll, type Trip} from '../lib/trips'
-import {tally, type Choice} from '../lib/votes'
-import {youtubeId} from '../lib/youtube'
-import './timetable.css'
+import {nextVote, tally, type Poll, type Vote} from '../lib/polls'
+import {addPoll, castVote, deletePoll, subscribePolls} from '../lib/pollStore'
+import type {Trip} from '../lib/trips'
+import {youtubeEmbed, youtubeId, youtubeThumb} from '../lib/youtube'
+import {Members} from './Members'
+import {Replies} from './Replies'
+import {ThumbDown, ThumbUp} from './ThumbIcons'
+import {useConfirmDelete, type ConfirmDelete} from './useConfirmDelete'
+import './polls.css'
 
-function Video({id}: {id: string}) {
+const ICONS = {up: ThumbUp, down: ThumbDown}
+
+type CardProps = {trip: Trip; poll: Poll; uid: string; confirmDelete: ConfirmDelete}
+
+function PollCard({trip, poll, uid, confirmDelete}: CardProps) {
   const [playing, setPlaying] = useState(false)
+  const videoId = youtubeId(poll.youtube)
+  const voters = tally(poll.votes)
+  const mine = poll.votes?.[uid]
 
-  // 썸네일을 누르기 전에는 유튜브 플레이어를 불러오지 않는다
-  return playing ? (
-    <iframe
-      className="poll-video"
-      src={`https://www.youtube.com/embed/${id}?autoplay=1`}
-      title="YouTube"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowFullScreen
-    />
-  ) : (
-    <button type="button" className="poll-video poll-video-thumb" onClick={() => setPlaying(true)}>
-      <img src={`https://i.ytimg.com/vi/${id}/hqdefault.jpg`} alt="" />
-    </button>
-  )
-}
-
-function VoteButton({
-  trip,
-  label,
-  icon,
-  voters,
-  isMine,
-  onClick,
-}: {
-  trip: Trip
-  label: string
-  icon: string
-  voters: string[]
-  isMine: boolean
-  onClick(): void
-}) {
-  return (
+  const side = (vote: Vote) => (
     <HStack gap={1} vAlign="center">
-      <Button
-        label={label}
-        variant={isMine ? 'primary' : 'secondary'}
+      <ToggleButton
+        label={copy.poll[vote]}
         size="sm"
-        icon={<img className="poll-icon" src={icon} alt="" />}
-        onClick={onClick}
+        icon={<Icon icon={ICONS[vote]} />}
+        isPressed={mine === vote}
+        onPressedChange={() => castVote(trip.id, poll.id, uid, nextVote(mine, vote)).catch(console.error)}
       >
-        {voters.length}
-      </Button>
-      {voters.length > 0 && (
-        <AvatarGroup size="xsm">
-          {voters.map(uid => {
-            const profile = trip.profiles?.[uid]
-            return <Avatar key={uid} src={profile?.photo || undefined} name={profile?.name || undefined} />
-          })}
-        </AvatarGroup>
+        {voters[vote].length}
+      </ToggleButton>
+      {voters[vote].length > 0 && (
+        <Members
+          preview={{
+            people: voters[vote].map(voter => trip.profiles?.[voter] ?? {name: '', photo: ''}),
+            memberCount: voters[vote].length,
+          }}
+        />
       )}
     </HStack>
   )
-}
-
-function PollCard({trip, poll, uid}: {trip: Trip; poll: Poll; uid: string}) {
-  const {up, down} = tally(poll.votes)
-  const video = youtubeId(poll.youtube)
-  const vote = (choice: Choice) => votePoll(trip.id, poll, uid, choice).catch(console.error)
 
   return (
-    <div className="poll-card">
+    <div className="poll">
       <Card padding={0}>
-        {video && <Video id={video} />}
+        {videoId &&
+          (playing ? (
+            <iframe
+              className="poll-video"
+              src={youtubeEmbed(videoId)}
+              title={poll.text}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+            />
+          ) : (
+            <button type="button" className="poll-video poll-thumb" onClick={() => setPlaying(true)}>
+              <img src={youtubeThumb(videoId)} alt={poll.text} loading="lazy" />
+            </button>
+          ))}
         <VStack gap={3} padding={4}>
-          <Text type="large">{poll.text}</Text>
-          <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
-            <HStack gap={3} vAlign="center" wrap="wrap">
-              <VoteButton
-                trip={trip}
-                label={copy.poll.up}
-                icon={thumbsUp}
-                voters={up}
-                isMine={up.includes(uid)}
-                onClick={() => vote('up')}
-              />
-              <VoteButton
-                trip={trip}
-                label={copy.poll.down}
-                icon={thumbsDown}
-                voters={down}
-                isMine={down.includes(uid)}
-                onClick={() => vote('down')}
-              />
-            </HStack>
+          <div className="poll-text">
+            <Text weight="semibold">{poll.text}</Text>
+          </div>
+          <HStack gap={2} vAlign="start" hAlign="between">
+            <div className="poll-votes">
+              {side('up')}
+              {side('down')}
+            </div>
             <IconButton
               label={copy.block.remove}
-              variant="ghost"
               size="sm"
+              variant="ghost"
               icon={<Icon icon="close" />}
-              onClick={() => deletePoll(trip.id, poll.id).catch(console.error)}
+              onClick={() => confirmDelete(() => deletePoll(trip.id, poll.id).catch(console.error))}
             />
           </HStack>
+          <Replies
+            trip={trip}
+            target={{tripId: trip.id, sub: 'polls', id: poll.id}}
+            replies={poll.replies ?? []}
+            uid={uid}
+            confirmDelete={confirmDelete}
+          />
         </VStack>
       </Card>
     </div>
@@ -121,19 +101,22 @@ function PollCard({trip, poll, uid}: {trip: Trip; poll: Poll; uid: string}) {
 
 export function Polls({trip}: {trip: Trip}) {
   const {user} = useAuth()
-  const uid = user?.uid ?? ''
   const [polls, setPolls] = useState<Poll[]>([])
   const [text, setText] = useState('')
   const [youtube, setYoutube] = useState('')
+  const {confirmDelete, confirmElement} = useConfirmDelete()
 
   useEffect(() => subscribePolls(trip.id, setPolls), [trip.id])
 
-  // 유튜브 주소 칸은 비우거나 유튜브 주소여야 한다
-  const isYoutubeOk = youtube.trim() === '' || youtubeId(youtube) !== null
-  const canAdd = text.trim() !== '' && isYoutubeOk && uid !== ''
+  const uid = user?.uid
+  if (!uid) return null
+
+  const isBadAddress = youtube.trim() !== '' && youtubeId(youtube) === null
+  const canAdd = text.trim() !== '' && !isBadAddress
 
   function add() {
-    if (!canAdd) return
+    if (!canAdd || !uid) return
+    // 오프라인에서는 서버 응답이 올 때까지 끝나지 않으므로 기다리지 않고 입력칸을 비운다
     addPoll(trip.id, {text: text.trim(), youtube: youtube.trim(), createdBy: uid}).catch(console.error)
     setText('')
     setYoutube('')
@@ -141,27 +124,25 @@ export function Polls({trip}: {trip: Trip}) {
 
   return (
     <VStack gap={4}>
-      <Card padding={4}>
-        <VStack gap={3}>
-          <TextInput label={copy.poll.text} value={text} onChange={setText} onEnter={add} width="100%" />
-          <TextInput
-            label={copy.poll.youtube}
-            value={youtube}
-            onChange={setYoutube}
-            onEnter={add}
-            status={isYoutubeOk ? undefined : {type: 'error'}}
-            width="100%"
-          />
-          <HStack hAlign="end">
-            <Button variant="primary" label={copy.poll.add} isDisabled={!canAdd} onClick={add} />
-          </HStack>
-        </VStack>
-      </Card>
+      <HStack gap={2} vAlign="end" wrap="wrap">
+        <TextInput label={copy.poll.text} value={text} onChange={setText} onEnter={add} width={280} />
+        <TextInput
+          label={copy.poll.youtube}
+          type="url"
+          value={youtube}
+          onChange={setYoutube}
+          onEnter={add}
+          status={isBadAddress ? {type: 'error'} : undefined}
+          width={280}
+        />
+        <Button variant="primary" label={copy.poll.add} isDisabled={!canAdd} onClick={add} />
+      </HStack>
       <div className="polls">
         {polls.map(poll => (
-          <PollCard key={poll.id} trip={trip} poll={poll} uid={uid} />
+          <PollCard key={poll.id} trip={trip} poll={poll} uid={uid} confirmDelete={confirmDelete} />
         ))}
       </div>
+      {confirmElement}
     </VStack>
   )
 }

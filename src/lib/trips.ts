@@ -4,7 +4,6 @@ import {
   arrayUnion,
   collection,
   deleteDoc,
-  deleteField,
   doc,
   getDoc,
   getDocs,
@@ -19,7 +18,6 @@ import {
   type Timestamp,
 } from 'firebase/firestore'
 import {db, TRIPS} from './firebase'
-import {castVote, type Choice, type Votes} from './votes'
 import type {Preview} from './preview'
 import type {Block} from './time'
 
@@ -226,61 +224,4 @@ export function commitImages(tripId: string, urls: string[]) {
     uploadedNotSaved.delete(url)
     recordImage(tripId, {url, publicId}).catch(console.error)
   }
-}
-
-export type Poll = {
-  id: string
-  text: string
-  youtube: string
-  votes?: Votes
-  createdBy: string
-  createdAt?: Timestamp | null
-}
-
-const pollsRef = (tripId: string) => collection(db, TRIPS, tripId, 'polls')
-
-export function subscribePolls(tripId: string, cb: (polls: Poll[]) => void): () => void {
-  // 아직 서버에 닿지 않은 새 안건은 createdAt이 비어 있으므로 맨 앞(최신)에 둔다
-  const order = (poll: Poll) => poll.createdAt?.toMillis() ?? Infinity
-  return onSnapshot(
-    pollsRef(tripId),
-    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Poll).sort((a, b) => order(b) - order(a))),
-    console.error,
-  )
-}
-
-export async function addPoll(tripId: string, poll: {text: string; youtube: string; createdBy: string}): Promise<void> {
-  await addDoc(pollsRef(tripId), {...poll, votes: {}, createdAt: serverTimestamp()})
-}
-
-// 내 표만 바꾼다. 다른 동행이 동시에 눌러도 서로의 표를 덮어쓰지 않게 필드 하나만 쓴다
-export function votePoll(tripId: string, poll: Poll, uid: string, choice: Choice): Promise<void> {
-  const mine = castVote(poll.votes ?? {}, uid, choice)[uid]
-  return updateDoc(doc(pollsRef(tripId), poll.id), {[`votes.${uid}`]: mine ?? deleteField()}).catch(ignoreMissing)
-}
-
-export function deletePoll(tripId: string, pollId: string): Promise<void> {
-  return deleteDoc(doc(pollsRef(tripId), pollId)).catch(ignoreMissing)
-}
-
-export type Post = {id: string; text: string; images?: string[]; createdBy: string; createdAt?: Timestamp | null}
-
-const postsRef = (tripId: string) => collection(db, TRIPS, tripId, 'posts')
-
-export function subscribePosts(tripId: string, cb: (posts: Post[]) => void): () => void {
-  // 아직 서버에 닿지 않은 새 글은 createdAt이 비어 있으므로 맨 위(최신)에 둔다
-  const order = (post: Post) => post.createdAt?.toMillis() ?? Infinity
-  return onSnapshot(
-    postsRef(tripId),
-    snap => cb(snap.docs.map(d => ({id: d.id, ...d.data()}) as Post).sort((a, b) => order(b) - order(a))),
-    console.error,
-  )
-}
-
-export async function addPost(tripId: string, post: {text: string; images: string[]; createdBy: string}): Promise<void> {
-  await addDoc(postsRef(tripId), {...post, createdAt: serverTimestamp()})
-}
-
-export function deletePost(tripId: string, postId: string): Promise<void> {
-  return deleteDoc(doc(postsRef(tripId), postId)).catch(ignoreMissing)
 }
