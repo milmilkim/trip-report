@@ -1,0 +1,8 @@
+/* 네이버 CSS는 굵기마다 family 이름이 달라서 'NanumSquareNeo'로는 Regular만 잡히고 굵은 글씨가 합성된다.
+   가변 폰트 파일을 같은 이름에 굵기 범위로 등록해 실제 굵기가 쓰이게 한다. */
+@font-face {
+  font-family: 'NanumSquareNeo';
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(https://hangeul.pstatic.net/hangeul_static/webfont/NanumSquareNeo/NanumSquareNeo-Variable.woff) format('woff');
+}
