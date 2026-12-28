@@ -11,6 +11,7 @@ import {formatDay, formatTime, type Block} from '../lib/time'
 import {subscribeBlocks, type Trip} from '../lib/trips'
 import {PlaceLink} from './PlaceField'
 import {StayDialog} from './StayDialog'
+import {ImageThumbs} from './ImageThumbs'
 import './timetable.css'
 
 const when = (at: string) => `${formatDay(at.slice(0, 10))} ${formatTime(at.slice(11))}`
@@ -45,13 +46,7 @@ export function Stays({trip}: {trip: Trip}) {
                 </Text>
               </VStack>
               {stay.place && <PlaceLink place={stay.place} />}
-              {stay.images && stay.images.length > 0 && (
-                <div className="block-images">
-                  {stay.images.map(url => (
-                    <img key={url} className="flight-image" src={url} alt="" />
-                  ))}
-                </div>
-              )}
+              <ImageThumbs urls={stay.images ?? []} />
             </VStack>
           </ClickableCard>
         ))}

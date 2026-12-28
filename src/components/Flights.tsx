@@ -10,6 +10,7 @@ import {copy} from '../copy'
 import {flightTitle, formatDay, formatTime, type Block} from '../lib/time'
 import {subscribeBlocks, type Trip} from '../lib/trips'
 import {FlightDialog} from './FlightDialog'
+import {ImageThumbs} from './ImageThumbs'
 import './timetable.css'
 
 function Stop({at, airport}: {at: string; airport?: string}) {
@@ -50,13 +51,7 @@ export function Flights({trip}: {trip: Trip}) {
               <Text color="secondary">
                 {flight.airline} {flight.flightNo}
               </Text>
-              {flight.images && flight.images.length > 0 && (
-                <div className="block-images">
-                  {flight.images.map(url => (
-                    <img key={url} className="flight-image" src={url} alt="" />
-                  ))}
-                </div>
-              )}
+              <ImageThumbs urls={flight.images ?? []} />
             </VStack>
           </ClickableCard>
         ))}
